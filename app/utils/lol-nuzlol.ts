@@ -114,11 +114,12 @@ export function nuzlolExtraSlots(level: number): number {
   return Math.max(0, Math.min(9, level - 1))
 }
 
+/** Where a build comes from, as a caption. An OP.GG build (`opgg`, `snapshot`) is simply the build: no caption. */
 export const NUZLOL_KIT_SOURCES: Record<string, string> = {
   'first-game': 'Fixé par la 1re game qui respecte l’archétype',
   game: 'Fixé par une game',
-  opgg: 'Build le plus joué (OP.GG)',
-  snapshot: 'Build OP.GG mémorisé',
+  opgg: '',
+  snapshot: '',
   archetype: 'Archétype imposé, objets complétés en jouant',
   kill: 'Build exact du joueur tué',
 }

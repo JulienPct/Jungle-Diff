@@ -5,8 +5,7 @@ import { useGameOnLol } from '~/composables/useGameOnLol'
 import { useAuthStore } from '~/stores/auth'
 import { useNuzlolStore } from '~/stores/nuzlol'
 import { errorStatusCode, isAbortError } from '~/lib/types/error'
-import { NUZLOL_MODE_LABELS } from '~/utils/lol-nuzlol'
-import type { UiSegmentedOption } from '~/components/ui/Segmented.vue'
+import { NUZLOL_MODE_LABELS, nuzlolSplashArt } from '~/utils/lol-nuzlol'
 import type { LoLNuzlolMeDto, LoLNuzlolMode, LoLNuzlolRules } from '~/lib/types'
 import NuzlolRulesForm from '~/components/nuzlol/NuzlolRulesForm.vue'
 import NuzlolRunCard from '~/components/nuzlol/NuzlolRunCard.vue'
@@ -31,7 +30,13 @@ const showRules = ref(false)
 const creating = ref(false)
 const createError = ref<string | null>(null)
 
-const MODES: UiSegmentedOption<LoLNuzlolMode>[] = (['solo', 'flex', 'normal'] as const).map(value => ({ value, label: NUZLOL_MODE_LABELS[value] }))
+/** The queue picker, drawn as the standalone app's mode cards. */
+const MODE_HINTS: Record<LoLNuzlolMode, string> = {
+  solo: 'Seules tes games classées Solo/Duo comptent.',
+  flex: 'Seules tes games classées Flex comptent.',
+  normal: 'Rang virtuel, estimé depuis ton MMR.',
+}
+const MODES = (['solo', 'flex', 'normal'] as const).map(value => ({ value, label: NUZLOL_MODE_LABELS[value], hint: MODE_HINTS[value] }))
 
 const loadMe = async () => {
   meLoading.value = true
@@ -68,6 +73,13 @@ useSeoMeta({
   description: 'Le Nuzlocke de League of Legends du crew : un starter, des captures, et chaque défaite coûte un champion.',
 })
 
+/** The hero's backdrop: the lead champion of the three best runs, side by side. */
+const heroArts = computed(() => (leaderboard.value ?? [])
+  .map(entry => entry.bestRun.team[0])
+  .filter((c): c is NonNullable<typeof c> => !!c)
+  .slice(0, 3)
+  .map(c => ({ key: c.uid, url: nuzlolSplashArt(c.championId, c.skinNum) })))
+
 const activeRun = computed(() => me.value?.runs.find(r => r.id === me.value?.activeRunId) ?? null)
 const pastRuns = computed(() => (me.value?.runs ?? []).filter(r => r.id !== me.value?.activeRunId))
 
@@ -93,112 +105,133 @@ const create = async () => {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
-    <header class="flex flex-col gap-2">
-      <p class="type-label m-0 text-ink-3">Nuzlocke · League of Legends</p>
-      <h1 class="type-d1 m-0 text-ink">NuzLoL</h1>
-      <p class="type-body m-0 max-w-[68ch] text-ink-2">
-        Un starter tiré au sort, des champions à capturer en gagnant, et chaque défaite coûte le champion joué.
-        Tes vraies games font avancer la run : JungleDiff les lit après chaque partie.
-      </p>
-    </header>
-
-    <ClientOnly>
-      <section v-if="meLoading" class="flex flex-col gap-3" aria-busy="true">
-        <UiSkeleton class="h-6 w-48" />
-        <UiSkeleton class="h-32 w-full rounded-5" />
-      </section>
-
-      <UiErrorState v-else-if="meError" title="Profil indisponible" :description="meError" retry-label="Réessayer" @retry="loadMe" />
-
-      <section v-else-if="!auth.isAuthenticated" class="flex flex-wrap items-center justify-between gap-4 rounded-5 border border-line bg-surface p-5 shadow-card">
-        <div>
-          <h2 class="type-title m-0 text-ink">Lance ta run</h2>
-          <p class="type-body m-0 mt-1 text-ink-2">Connecte-toi avec ton compte du crew pour démarrer une run. Celles des autres se lisent sans compte.</p>
+  <div class="nz-skin nz-stage -mt-7 -mb-12 mx-[calc(50%-50vw)] min-h-[80vh] md:-mt-9 md:-mb-14">
+    <!-- The NuzLoL stage runs edge to edge, between the site header and the footer. -->
+    <div class="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 pt-6 pb-12 md:px-6 md:pt-8 rail:px-8">
+      <header class="relative flex items-center overflow-hidden rounded-[12px] border border-nz-line-2 bg-nz-deep" :class="heroArts.length ? 'min-h-[min(52vh,460px)]' : 'nz-card-back min-h-[280px]'">
+        <div v-if="heroArts.length" aria-hidden="true" class="absolute inset-0 grid" :style="{ gridTemplateColumns: `repeat(${heroArts.length}, minmax(0, 1fr))` }" data-photo>
+          <div v-for="art in heroArts" :key="art.key" class="bg-nz-panel bg-cover bg-[position:50%_20%]" :style="{ backgroundImage: `url(${art.url})` }" />
         </div>
-        <UiButton variant="primary" @click="auth.login()">Se connecter</UiButton>
-      </section>
+        <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklch,var(--nz-deep)_96%,transparent)_0%,color-mix(in_oklch,var(--nz-deep)_84%,transparent)_42%,color-mix(in_oklch,var(--nz-deep)_25%,transparent)_100%),linear-gradient(0deg,color-mix(in_oklch,var(--nz-deep)_80%,transparent),transparent_40%)]" />
+        <div class="relative flex max-w-[760px] flex-col gap-4 p-[clamp(24px,4vw,56px)]">
+          <p class="nz-kicker m-0 text-nz-red">Nuzlocke · League of Legends</p>
+          <h1 class="nz-huge m-0 text-[clamp(3.5rem,2rem+5vw,6rem)]">NuzLoL</h1>
+          <p class="m-0 max-w-[62ch] text-[15px] text-nz-text-2">
+            Un starter tiré au sort, des champions à capturer en gagnant, et chaque défaite coûte le champion joué.
+            Tes vraies games font avancer la run : JungleDiff les lit après chaque partie.
+          </p>
+        </div>
+      </header>
 
-      <section v-else-if="me && !me.hasRiotAccount" class="rounded-5 border border-line bg-surface p-5 shadow-card">
-        <h2 class="type-title m-0 text-ink">Il manque ton Riot ID</h2>
-        <p class="type-body m-0 mt-1 text-ink-2">NuzLoL lit tes games depuis ton compte Riot : renseigne ton Riot ID dans tes paramètres.</p>
-        <UiButton to="/settings" class="mt-3">Mes paramètres</UiButton>
-      </section>
-
-      <template v-else-if="me">
-        <section v-if="activeRun" class="flex flex-col gap-3">
-          <h2 class="type-d3 m-0 text-ink">Ta run en cours</h2>
-          <NuzlolRunCard :run="activeRun" :show-player="false" />
+      <ClientOnly>
+        <section v-if="meLoading" class="flex flex-col gap-3" aria-busy="true">
+          <UiSkeleton class="h-6 w-48" />
+          <UiSkeleton class="h-32 w-full rounded-2" />
         </section>
 
-        <section class="flex flex-col gap-4 rounded-5 border border-line bg-surface p-5 shadow-card">
-          <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 class="type-title m-0 text-ink">{{ activeRun ? 'Repartir de zéro' : 'Nouvelle run' }}</h2>
-              <p class="type-small m-0 mt-1 text-ink-3">
-                Seules les games de la file choisie comptent. En normale, le rang est virtuel (MMR estimé).
-              </p>
+        <UiErrorState v-else-if="meError" title="Profil indisponible" :description="meError" retry-label="Réessayer" @retry="loadMe" />
+
+        <section v-else-if="!auth.isAuthenticated" class="nz-panel-gold flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <h2 class="nz-cond m-0 text-[26px]">Lance ta run</h2>
+            <p class="m-0 mt-1 text-[14px] text-nz-text-2">Connecte-toi avec ton compte du crew pour démarrer une run. Celles des autres se lisent sans compte.</p>
+          </div>
+          <button type="button" class="nz-btn" @click="auth.login()">Se connecter</button>
+        </section>
+
+        <section v-else-if="me && !me.hasRiotAccount" class="nz-panel-red p-5">
+          <h2 class="nz-cond m-0 text-[26px]">Il manque ton Riot ID</h2>
+          <p class="m-0 mt-1 text-[14px] text-nz-text-2">NuzLoL lit tes games depuis ton compte Riot : renseigne ton Riot ID dans tes paramètres.</p>
+          <NuxtLink to="/settings" class="nz-btn-ghost mt-3">Mes paramètres</NuxtLink>
+        </section>
+
+        <template v-else-if="me">
+          <section v-if="activeRun" class="flex flex-col gap-3">
+            <h2 class="nz-label m-0 text-[13px] text-nz-muted">Ta run en cours</h2>
+            <NuzlolRunCard :run="activeRun" :show-player="false" />
+          </section>
+
+          <section class="nz-panel flex flex-col gap-4 p-5 md:p-6">
+            <div class="flex flex-col gap-1">
+              <p class="nz-kicker m-0 text-nz-gold">{{ activeRun ? 'Repartir de zéro' : 'Nouvelle run' }}</p>
+              <h2 class="nz-title m-0 text-[36px]">Choisis ta file</h2>
+              <p class="m-0 text-[13px] text-nz-muted">Seules les games de la file choisie comptent. En normale, le rang est virtuel (MMR estimé).</p>
             </div>
-            <UiSegmented v-model="mode" :options="MODES" aria-label="File de la run" />
-          </div>
 
-          <button
-            type="button"
-            class="w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-canopy hover:underline"
-            :aria-expanded="showRules"
-            @click="showRules = !showRules"
-          >
-            {{ showRules ? 'Masquer les règles' : auth.isAdmin ? 'Ajuster les règles' : 'Voir les règles' }}
-          </button>
-          <p v-if="showRules && !auth.isAdmin" class="type-small m-0 text-ink-3">Les règles sont réglées par les admins du crew.</p>
-          <NuzlolRulesForm v-if="showRules && rules" v-model="rules" :disabled="!auth.isAdmin" :normal="mode === 'normal'" />
+            <div role="radiogroup" aria-label="File de la run" class="grid gap-2.5 sm:grid-cols-3">
+              <label v-for="option in MODES" :key="option.value" class="group relative cursor-pointer">
+                <input v-model="mode" type="radio" name="nz-mode" :value="option.value" class="peer absolute opacity-0">
+                <span
+                  class="flex h-full flex-col gap-1 rounded-2 border border-nz-line-2 bg-nz-panel-2 px-3.5 py-3 transition-[border-color,background-color] duration-150 ease-out group-hover:border-nz-gold/45 peer-checked:border-nz-gold peer-checked:bg-nz-gold/10 peer-checked:shadow-[inset_0_0_0_1px_var(--nz-gold)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-nz-gold"
+                >
+                  <b class="nz-cond text-[17px] tracking-[0.05em] uppercase">{{ option.label }}</b>
+                  <small class="text-[12px] text-nz-muted">{{ option.hint }}</small>
+                </span>
+              </label>
+            </div>
 
-          <p v-if="createError" role="alert" class="m-0 text-[13px] text-loss-ink">{{ createError }}</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <UiButton variant="primary" :busy="creating" :disabled="!rules" @click="create">
-              <Icon name="lucide:mountain" class="size-4" />
-              Tirer mes starters
-            </UiButton>
-            <span v-if="me.ownedSkins != null" class="type-small text-ink-3">{{ me.ownedSkins }} skins lus depuis ton client LoL</span>
-            <span v-else class="type-small text-ink-3">Skins : lance le pont NuzLoL pour jouer avec les tiens</span>
-          </div>
-        </section>
+            <!-- Rules are an admin setting: everyone else starts on the defaults without seeing them. -->
+            <button
+              v-if="auth.isAdmin"
+              type="button"
+              class="nz-link nz-label w-fit cursor-pointer border-0 bg-transparent p-0 text-[12.5px]"
+              :aria-expanded="showRules"
+              @click="showRules = !showRules"
+            >
+              {{ showRules ? 'Masquer les règles' : 'Ajuster les règles' }}
+            </button>
+            <NuzlolRulesForm v-if="auth.isAdmin && showRules && rules" v-model="rules" :normal="mode === 'normal'" />
 
-        <section v-if="pastRuns.length" class="flex flex-col gap-3">
-          <h2 class="type-d3 m-0 text-ink">Mémorial</h2>
-          <div class="grid gap-3 md:grid-cols-2">
-            <NuzlolRunCard v-for="run in pastRuns" :key="run.id" :run="run" :show-player="false" />
-          </div>
-        </section>
-      </template>
+            <p v-if="createError" role="alert" class="m-0 text-[13px] text-nz-red-ink">{{ createError }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" class="nz-btn nz-btn-lg" :disabled="!rules || creating" :aria-busy="creating || undefined" @click="create">
+                <Icon name="lucide:mountain" class="size-4" />
+                Tirer mes starters
+              </button>
+              <span v-if="me.ownedSkins != null" class="text-[12.5px] text-nz-muted">{{ me.ownedSkins }} skins lus depuis ton client LoL</span>
+              <span v-else class="text-[12.5px] text-nz-muted">Skins : lance le pont NuzLoL pour jouer avec les tiens</span>
+            </div>
+          </section>
 
-      <template #fallback>
-        <UiSkeleton class="h-32 w-full rounded-5" />
-      </template>
-    </ClientOnly>
+          <section v-if="pastRuns.length" class="flex flex-col gap-3">
+            <h2 class="nz-label m-0 text-[13px] text-nz-muted">Mémorial</h2>
+            <div class="grid gap-3 md:grid-cols-2">
+              <NuzlolRunCard v-for="run in pastRuns" :key="run.id" :run="run" :show-player="false" />
+            </div>
+          </section>
+        </template>
 
-    <section class="flex flex-col gap-3" aria-labelledby="nz-ladder-title">
-      <div class="flex items-baseline justify-between gap-3">
-        <h2 id="nz-ladder-title" class="type-d3 m-0 text-ink">Classement du crew</h2>
-        <span class="type-small text-ink-3">Meilleure run de chacun : games survécues, puis elo moyen</span>
-      </div>
-      <UiErrorState
-        v-if="leaderboardStatus === 'error'"
-        title="Classement indisponible"
-        description="L’API n’a pas répondu."
-        retry-label="Réessayer"
-        @retry="refreshLeaderboard()"
-      />
-      <UiEmptyState v-else-if="leaderboardStatus === 'success' && !leaderboard.length" title="Personne n’a encore lancé de run" description="Le premier à partir pose le premier drapeau." />
-      <div v-else class="grid gap-3 md:grid-cols-2">
-        <NuzlolRunCard
-          v-for="entry in leaderboard"
-          :key="entry.player.id"
-          :run="entry.bestRun"
-          :position="entry.position"
-          :mine="!!me && entry.player.id === me.playerId"
+        <template #fallback>
+          <UiSkeleton class="h-32 w-full rounded-2" />
+        </template>
+      </ClientOnly>
+
+      <section class="flex flex-col gap-3" aria-labelledby="nz-ladder-title">
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <h2 id="nz-ladder-title" class="nz-title m-0 text-[36px]">Classement du crew</h2>
+          <span class="nz-label text-nz-muted">Meilleure run de chacun : games survécues, puis elo moyen</span>
+        </div>
+        <UiErrorState
+          v-if="leaderboardStatus === 'error'"
+          title="Classement indisponible"
+          description="L’API n’a pas répondu."
+          retry-label="Réessayer"
+          @retry="refreshLeaderboard()"
         />
-      </div>
-    </section>
+        <div v-else-if="leaderboardStatus === 'success' && !leaderboard.length" class="flex flex-col items-center gap-2 rounded-2 border border-dashed border-nz-line-2 px-6 py-12 text-center">
+          <h3 class="nz-title m-0 text-[30px]">Personne n’a encore lancé de run</h3>
+          <p class="m-0 text-nz-muted">Le premier à partir pose le premier drapeau.</p>
+        </div>
+        <div v-else class="grid gap-3 md:grid-cols-2">
+          <NuzlolRunCard
+            v-for="entry in leaderboard"
+            :key="entry.player.id"
+            :run="entry.bestRun"
+            :position="entry.position"
+            :mine="!!me && entry.player.id === me.playerId"
+          />
+        </div>
+      </section>
+    </div>
   </div>
 </template>

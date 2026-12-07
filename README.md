@@ -183,6 +183,11 @@ leaderboard ranks each player's best run by games survived, then average elo.
   `/nuzlol/run/[id]` (hero, starter reveal, then Aventure / Équipe / Roue / Mémorial / Boutique /
   Journal / Règles, and a sheet per champion). The Mémorial tab draws the run's fallen champions on
   headstones, like the standalone app.
+- **Its own skin**: the NuzLoL pages look like the standalone NuzLoL app, not like Canopée — dark
+  panels in both themes, red call-to-action buttons, gold accents, condensed capitals, tall
+  loading-screen cards, face-down starters that flip, the case-opening strip's red needle, a holo sheen
+  on shinies, headstones in the Mémorial. It is a scoped set of `--nz-*` tokens and `nz-*` utilities in
+  `app/assets/css/main.css`, applied by `.nz-skin` (see the instructions' "NuzLoL skin").
 - **Fusion eggs**: three eggs, told apart only by who picks the two parents (drawn, one picked, both
   picked). A drawn parent rolls on the case-opening strip; the egg can hatch a champion sharing a
   parent's main position (OP.GG) or region (Riot Universe), once two goals tied to the parents are
@@ -202,7 +207,7 @@ leaderboard ranks each player's best run by games survived, then average elo.
   fine once the build is complete, and a support item is ignored unless the player is full items.
 - **Playing together**: a game also played by another crew member's run carries an "À N nuzlockers"
   chip in the Journal, with a preview of each run (champion, result, rank, team) and a link to it.
-- **Rules are for admins**: only `gameon_admin` holders change a run's rules; the API enforces it.
+- **Rules are for admins**: only `gameon_admin` holders see and change a run's rules (everyone else plays on the defaults, with no rules UI at all); the API enforces it.
 - **Sound**: champion pick lines from CommunityDragon, in French first, and one synthesized chime of
   under half a second with the "Débloqué" popup when a champion joins the run (kill drop or egg) —
   no voice on a drop.

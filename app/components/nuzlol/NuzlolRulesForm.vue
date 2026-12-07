@@ -122,12 +122,12 @@ const setPrice = (id: string, raw: string) => {
 </script>
 
 <template>
-  <fieldset :disabled="disabled" class="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
-    <section v-for="group in GROUPS" :key="group.title" class="flex flex-col gap-3">
-      <h3 class="type-label m-0 text-ink-3">{{ group.title }}</h3>
-      <div class="grid gap-3 sm:grid-cols-2">
+  <fieldset :disabled="disabled" class="m-0 grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,330px),1fr))] items-start gap-3.5 border-0 p-0 disabled:opacity-80">
+    <section v-for="group in GROUPS" :key="group.title" class="nz-panel flex flex-col gap-3 px-4 pt-3 pb-4">
+      <h3 class="nz-label m-0 text-[12px] tracking-[0.14em] text-nz-gold">{{ group.title }}</h3>
+      <div class="flex flex-col gap-2.5">
         <label v-for="field in group.numbers" :key="field.key" class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-ink">{{ field.label }}</span>
+          <span class="text-[12.5px] font-medium text-nz-text-2">{{ field.label }}</span>
           <span class="relative">
             <input
               type="number"
@@ -135,13 +135,13 @@ const setPrice = (id: string, raw: string) => {
               :max="field.max"
               :step="field.step ?? 1"
               :value="rules[field.key]"
-              class="h-9 w-full rounded-2 border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus-visible:border-canopy disabled:opacity-60"
+              class="nz-input h-9 w-full"
               :class="field.suffix ? 'pr-10' : ''"
               @change="setNumber(field, ($event.target as HTMLInputElement).value)"
             >
-            <span v-if="field.suffix" class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-ink-3">{{ field.suffix }}</span>
+            <span v-if="field.suffix" class="nz-label pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-nz-muted">{{ field.suffix }}</span>
           </span>
-          <span v-if="field.hint" class="text-[12px] text-ink-3">{{ field.hint }}</span>
+          <span v-if="field.hint" class="text-[12px] text-nz-muted">{{ field.hint }}</span>
         </label>
       </div>
       <div v-if="group.switches.length" class="flex flex-col gap-2.5">
@@ -156,41 +156,41 @@ const setPrice = (id: string, raw: string) => {
       </div>
     </section>
 
-    <section class="flex flex-col gap-3">
-      <h3 class="type-label m-0 text-ink-3">Sanctions</h3>
-      <div class="grid gap-3 sm:grid-cols-2">
+    <section class="nz-panel flex flex-col gap-3 px-4 pt-3 pb-4">
+      <h3 class="nz-label m-0 text-[12px] tracking-[0.14em] text-nz-gold">Sanctions</h3>
+      <div class="flex flex-col gap-2.5">
         <label class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-ink">Game de capture perdue</span>
-          <select :value="rules.captureLoss" class="h-9 cursor-pointer rounded-2 border border-line-strong bg-surface px-2 text-[13px] text-ink" @change="set('captureLoss', ($event.target as HTMLSelectElement).value)">
+          <span class="text-[12.5px] font-medium text-nz-text-2">Game de capture perdue</span>
+          <select :value="rules.captureLoss" class="nz-input h-9 cursor-pointer text-[13px]" @change="set('captureLoss', ($event.target as HTMLSelectElement).value)">
             <option v-for="o in CAPTURE_LOSS" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </label>
         <label class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-ink">Build non respecté</span>
-          <select :value="rules.buildPenalty" class="h-9 cursor-pointer rounded-2 border border-line-strong bg-surface px-2 text-[13px] text-ink" @change="set('buildPenalty', ($event.target as HTMLSelectElement).value)">
+          <span class="text-[12.5px] font-medium text-nz-text-2">Build non respecté</span>
+          <select :value="rules.buildPenalty" class="nz-input h-9 cursor-pointer text-[13px]" @change="set('buildPenalty', ($event.target as HTMLSelectElement).value)">
             <option v-for="o in BUILD_PENALTY" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </label>
         <label v-if="normal" class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-ink">Points en normale</span>
-          <select :value="rules.normalPoints" class="h-9 cursor-pointer rounded-2 border border-line-strong bg-surface px-2 text-[13px] text-ink" @change="set('normalPoints', ($event.target as HTMLSelectElement).value)">
+          <span class="text-[12.5px] font-medium text-nz-text-2">Points en normale</span>
+          <select :value="rules.normalPoints" class="nz-input h-9 cursor-pointer text-[13px]" @change="set('normalPoints', ($event.target as HTMLSelectElement).value)">
             <option v-for="o in NORMAL_POINTS" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </label>
       </div>
     </section>
 
-    <section v-if="rules.shopEnabled && shopItems.length" class="flex flex-col gap-3">
-      <h3 class="type-label m-0 text-ink-3">Prix de la boutique</h3>
-      <div class="grid gap-3 sm:grid-cols-3">
+    <section v-if="rules.shopEnabled && shopItems.length" class="nz-panel flex flex-col gap-3 px-4 pt-3 pb-4">
+      <h3 class="nz-label m-0 text-[12px] tracking-[0.14em] text-nz-gold">Prix de la boutique</h3>
+      <div class="grid grid-cols-2 gap-2.5">
         <label v-for="item in shopItems" :key="item.id" class="flex flex-col gap-1">
-          <span class="text-[13px] font-semibold text-ink">{{ item.name }}</span>
+          <span class="text-[12.5px] font-medium text-nz-text-2">{{ item.name }}</span>
           <input
             type="number"
             min="0"
             step="10"
             :value="rules.prices[item.id] ?? item.price"
-            class="h-9 rounded-2 border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus-visible:border-canopy disabled:opacity-60"
+            class="nz-input h-9"
             @change="setPrice(item.id, ($event.target as HTMLInputElement).value)"
           >
         </label>

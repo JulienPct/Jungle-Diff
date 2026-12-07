@@ -93,43 +93,43 @@ const hereShown = computed(() => (entered.value ? here.value : start.value ?? { 
       :aria-label="here ? 'Montagne des rangs : position de la run' : 'Montagne des rangs : rang inconnu'"
       class="block h-auto w-full"
     >
-      <path :d="ridge" class="fill-sunken" />
-      <path :d="ridge" class="fill-none stroke-line-strong" stroke-width="1" />
-      <polyline :points="trail" class="fill-none stroke-ink-3" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round" />
+      <path :d="ridge" class="fill-nz-bg-2" />
+      <path :d="ridge" class="fill-none stroke-nz-line-2" stroke-width="1" />
+      <polyline :points="trail" class="fill-none stroke-nz-text/25" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" />
 
       <g v-for="(flag, i) in flags" :key="flag.tier" :style="{ '--tier': flag.tint ?? undefined }">
         <!-- Cairn, pole and banner: the same milestone at every tier, tinted once it is reached. -->
-        <ellipse :cx="flag.x" :cy="flag.y + 2" rx="7" ry="2.5" class="fill-line-strong" />
-        <line :x1="flag.x" :y1="flag.y" :x2="flag.x" :y2="flag.y - 22" class="stroke-ink-2" stroke-width="1.5" />
+        <ellipse :cx="flag.x" :cy="flag.y + 2" rx="7" ry="2.5" class="fill-nz-line-2" />
+        <line :x1="flag.x" :y1="flag.y" :x2="flag.x" :y2="flag.y - 22" class="stroke-nz-text-2" stroke-width="1.5" />
         <path
           :d="`M ${flag.x} ${flag.y - 22} L ${flag.x + 16} ${flag.y - 17.5} L ${flag.x} ${flag.y - 13} Z`"
-          :class="i <= reachedTier ? 'fill-[var(--tier,var(--tier-none))]' : 'fill-raised stroke-line-strong'"
+          :class="i <= reachedTier ? 'fill-[var(--tier,var(--tier-none))]' : 'fill-nz-panel-2 stroke-nz-line-2'"
           stroke-width="1"
         />
         <text
           :x="flag.x < WIDTH / 2 ? flag.x - 10 : flag.x + 22"
           :y="flag.y - 14"
           :text-anchor="flag.x < WIDTH / 2 ? 'end' : 'start'"
-          class="text-[10px] font-[650]"
-          :class="i <= reachedTier ? 'fill-ink' : 'fill-ink-3'"
+          class="nz-label text-[10.5px]"
+          :class="i <= reachedTier ? 'fill-nz-text' : 'fill-nz-muted'"
         >{{ flag.label }}</text>
       </g>
 
       <g v-if="start">
-        <circle :cx="start.x" :cy="start.y" r="3" class="fill-surface stroke-ink-3" stroke-width="1.5" />
+        <circle :cx="start.x" :cy="start.y" r="3" class="fill-nz-panel stroke-nz-muted" stroke-width="1.5" />
       </g>
       <g v-if="peak">
-        <path :d="`M ${peak.x - 5} ${peak.y + 4} L ${peak.x} ${peak.y - 5} L ${peak.x + 5} ${peak.y + 4} Z`" class="fill-ink-2" />
+        <path :d="`M ${peak.x - 5} ${peak.y + 4} L ${peak.x} ${peak.y - 5} L ${peak.x + 5} ${peak.y + 4} Z`" class="fill-nz-gold" />
       </g>
       <g v-if="here && hereShown" class="nz-here" :style="{ transform: `translate(${hereShown.x}px, ${hereShown.y}px)` }">
-        <circle r="10" class="fill-canopy-soft" />
-        <circle r="5" class="fill-canopy stroke-surface" stroke-width="2" />
+        <circle r="7" class="nz-here-ring fill-none stroke-nz-red" stroke-width="2" />
+        <circle r="5.5" class="fill-nz-red stroke-nz-white" stroke-width="2" />
       </g>
     </svg>
-    <figcaption class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-3">
-      <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-canopy" />Vous êtes ici</span>
-      <span v-if="peak" class="inline-flex items-center gap-1.5"><Icon name="lucide:triangle" class="size-2.5 text-ink-2" />Pic de la run</span>
-      <span v-if="start" class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full border border-ink-3" />Départ</span>
+    <figcaption class="nz-label mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-nz-muted">
+      <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-nz-red" />Vous êtes ici</span>
+      <span v-if="peak" class="inline-flex items-center gap-1.5"><Icon name="lucide:triangle" class="size-2.5 text-nz-gold" />Pic de la run</span>
+      <span v-if="start" class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full border border-nz-muted" />Départ</span>
       <span v-if="normal">Normale : rang virtuel</span>
     </figcaption>
   </figure>
@@ -138,5 +138,17 @@ const hereShown = computed(() => (entered.value ? here.value : start.value ?? { 
 <style scoped>
 .nz-here {
   transition: transform var(--d-3) var(--ease-out);
+}
+
+/* The standalone app's position pin rings outward. */
+.nz-here-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nz-here-ring 1.8s ease-out infinite;
+}
+
+@keyframes nz-here-ring {
+  from { opacity: 0.9; scale: 1; }
+  to { opacity: 0; scale: 2.6; }
 }
 </style>

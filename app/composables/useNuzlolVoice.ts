@@ -11,6 +11,8 @@ let audioContext: AudioContext | null = null
 // The unlock chime: a quick rising arpeggio (E5, G#5, B5, E6), soft and under half a second.
 const CHIME_NOTES = [659.25, 830.61, 987.77, 1318.51]
 const CHIME_STEP = 0.07
+// Pick lines are mastered loud: played at full volume they drown the page. Lowered at the players' request.
+const VOICE_VOLUME = 0.3
 const CHIME_GAIN = 0.07
 
 /**
@@ -47,7 +49,7 @@ export function useNuzlolVoice() {
       const url = urls[index]
       if (!url) return
       const audio = new Audio(url)
-      audio.volume = 0.8
+      audio.volume = VOICE_VOLUME
       current = audio
       // French first; the default locale when CommunityDragon has no French line for this champion.
       audio.addEventListener('error', () => tryAt(index + 1), { once: true })

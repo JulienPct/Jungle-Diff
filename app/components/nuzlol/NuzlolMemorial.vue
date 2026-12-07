@@ -113,103 +113,116 @@ const onArtError = (event: Event, c: LoLNuzlolChampion) => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <dl class="m-0 flex flex-wrap border-y border-line">
-      <div class="flex flex-col gap-0.5 border-r border-line py-3 pr-6 mr-6">
-        <dt class="type-label text-ink-3">Tombés</dt>
-        <dd class="fig m-0 text-[28px] leading-none font-[680] text-loss-ink">{{ fallen.length }}</dd>
+    <dl class="m-0 flex flex-wrap border-y border-nz-line">
+      <div class="mr-6 flex flex-col gap-1 border-r border-nz-line py-3 pr-6">
+        <dt class="nz-label text-[10.5px] tracking-[0.14em] text-nz-muted">Tombés</dt>
+        <dd class="nz-num m-0 text-[30px] text-nz-red-ink">{{ fallen.length }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 border-r border-line py-3 pr-6 mr-6">
-        <dt class="type-label text-ink-3">Games jouées</dt>
-        <dd class="fig m-0 text-[28px] leading-none font-[680] text-ink">{{ valid.length }}</dd>
+      <div class="mr-6 flex flex-col gap-1 border-r border-nz-line py-3 pr-6">
+        <dt class="nz-label text-[10.5px] tracking-[0.14em] text-nz-muted">Games jouées</dt>
+        <dd class="nz-num m-0 text-[30px] text-nz-text">{{ valid.length }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 border-r border-line py-3 pr-6 mr-6">
-        <dt class="type-label text-ink-3">LP gagnés</dt>
-        <dd class="fig m-0 text-[28px] leading-none font-[680]" :class="lpNet >= 0 ? 'text-win-ink' : 'text-loss-ink'">{{ signed(lpNet) }}</dd>
+      <div class="mr-6 flex flex-col gap-1 border-r border-nz-line py-3 pr-6">
+        <dt class="nz-label text-[10.5px] tracking-[0.14em] text-nz-muted">LP gagnés</dt>
+        <dd class="nz-num m-0 text-[30px]" :class="lpNet >= 0 ? 'text-nz-green' : 'text-nz-red-ink'">{{ signed(lpNet) }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 border-r border-line py-3 pr-6 mr-6">
-        <dt class="type-label text-ink-3">Games / mort</dt>
-        <dd class="fig m-0 text-[28px] leading-none font-[680] text-ink">{{ deaths ? (valid.length / deaths).toFixed(1).replace('.', ',') : '—' }}</dd>
+      <div class="mr-6 flex flex-col gap-1 border-r border-nz-line py-3 pr-6">
+        <dt class="nz-label text-[10.5px] tracking-[0.14em] text-nz-muted">Games / mort</dt>
+        <dd class="nz-num m-0 text-[30px] text-nz-text">{{ deaths ? (valid.length / deaths).toFixed(1).replace('.', ',') : '—' }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 py-3">
-        <dt class="type-label text-ink-3">Bourreau</dt>
-        <dd class="m-0 flex items-center gap-2 text-[20px] leading-none font-[680] text-ink">
+      <div class="flex flex-col gap-1 py-3">
+        <dt class="nz-label text-[10.5px] tracking-[0.14em] text-nz-muted">Bourreau</dt>
+        <dd class="nz-cond m-0 flex items-center gap-2 text-[24px] text-nz-text">
           <template v-if="nemesis">
-            <img v-if="iconOf(nemesis.ref)" :src="iconOf(nemesis.ref)" :alt="nemesis.ref.name" class="size-7 rounded-full">
+            <img v-if="iconOf(nemesis.ref)" :src="iconOf(nemesis.ref)" :alt="nemesis.ref.name" class="size-7 rounded-full border border-nz-line-2">
             {{ nemesis.ref.name }}
-            <span class="type-mono text-[13px] text-loss-ink">×{{ nemesis.n }}</span>
+            <span class="text-[15px] text-nz-red-ink">×{{ nemesis.n }}</span>
           </template>
           <template v-else>—</template>
         </dd>
       </div>
     </dl>
 
-    <div v-if="!selected" class="flex flex-col gap-1 rounded-5 bg-surface p-6 shadow-card">
-      <h2 class="type-title m-0 text-ink">Personne n’est tombé.</h2>
-      <p class="type-body m-0 text-ink-2">Pour l’instant. Une défaite suffit à remplir cette page.</p>
+    <div v-if="!selected" class="flex flex-col items-center gap-2 rounded-2 border border-dashed border-nz-line-2 px-6 py-12 text-center">
+      <h2 class="nz-title m-0 text-[30px]">Personne n’est tombé.</h2>
+      <p class="m-0 text-nz-muted">Pour l’instant. Une défaite suffit à remplir cette page.</p>
     </div>
 
-    <div v-else class="grid gap-8 md:grid-cols-[minmax(280px,380px)_1fr] md:items-start">
+    <div v-else class="grid gap-9 md:grid-cols-[clamp(300px,30vw,420px)_1fr] md:items-start">
       <div class="flex flex-col">
-        <!-- The headstone: an arch of grey art over a night plate. -->
-        <div class="relative h-[clamp(460px,62vh,640px)] overflow-hidden rounded-t-[190px] rounded-b-2 border-[6px] border-line-strong bg-night shadow-card" data-photo>
+        <!-- The headstone: an arch of grey art over a stone plate, on a base. -->
+        <div
+          class="relative h-[clamp(480px,64vh,700px)] overflow-hidden rounded-t-[230px] rounded-b-2 border-[6px] border-nz-stone bg-nz-stone-deep nz-stone-frame"
+          data-photo
+        >
           <img
             :key="`${selected.uid}-${selected.skinNum}`"
             :src="nuzlolLoadingArt(selected.championId, selected.skinNum)"
             :alt="selected.name"
-            class="absolute inset-0 size-full object-cover grayscale brightness-90"
+            class="absolute inset-0 size-full object-cover object-[50%_12%] contrast-105 grayscale brightness-[0.85]"
             @error="onArtError($event, selected)"
           >
-          <div class="absolute inset-x-3 bottom-3 flex flex-col gap-1 rounded-2 bg-night/90 px-3.5 py-3 text-on-night">
-            <div class="flex items-baseline justify-between gap-3">
-              <span class="type-label text-on-night-loss">{{ kicker }}</span>
-              <span class="type-mono text-[11px] text-on-night-2">{{ where }}</span>
+          <div class="absolute inset-x-3 bottom-3 flex flex-col gap-1 rounded-1 border border-nz-stone bg-nz-deep/93 px-3.5 py-3 text-nz-text">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <span class="nz-label text-[10px] text-nz-red">{{ kicker }}</span>
+              <span class="nz-label text-[10px] text-nz-muted">{{ where }}</span>
             </div>
-            <strong class="font-wide text-[30px] leading-none font-[750] uppercase">{{ selected.name }}</strong>
-            <span class="type-label text-on-night-2">{{ selected.nickname ? `${selected.nickname} · ` : '' }}Niv. {{ selected.level }}</span>
-            <em class="text-[13px] text-on-night-2">{{ epitaph(selected) }}{{ selected.deathKda ? ` — ${selected.deathKda}` : '' }}</em>
-            <div class="mt-1.5 flex flex-wrap items-end gap-x-5 gap-y-2 border-t border-on-night-line pt-2">
+            <strong class="nz-cond text-[32px] uppercase">{{ selected.name }}</strong>
+            <span class="nz-label text-nz-muted">{{ selected.nickname ? `${selected.nickname} · ` : '' }}Niv. {{ selected.level }}</span>
+            <em class="text-[12.5px] text-nz-text-2">{{ epitaph(selected) }}{{ selected.deathKda ? ` — ${selected.deathKda}` : '' }}</em>
+            <div class="mt-2 flex flex-wrap items-end gap-x-5 gap-y-2 border-t border-nz-stone/70 pt-2">
               <div class="flex flex-col">
-                <span class="type-label text-on-night-2">Games</span>
-                <b class="fig text-[18px] font-[680]">{{ selected.stats.games }}</b>
+                <span class="nz-label text-[9.5px] text-nz-muted">Games</span>
+                <b class="nz-num text-[18px]">{{ selected.stats.games }}</b>
               </div>
               <div class="flex flex-col">
-                <span class="type-label text-on-night-2">LP gagnés</span>
-                <b class="fig text-[18px] font-[680]" :class="selected.stats.lp >= 0 ? 'text-on-night-win' : 'text-on-night-loss'">{{ signed(selected.stats.lp) }}</b>
+                <span class="nz-label text-[9.5px] text-nz-muted">LP gagnés</span>
+                <b class="nz-num text-[18px]" :class="selected.stats.lp >= 0 ? 'text-nz-green' : 'text-nz-red-ink'">{{ signed(selected.stats.lp) }}</b>
               </div>
               <div class="flex flex-col">
-                <span class="type-label text-on-night-2">KDA final</span>
-                <b class="fig text-[18px] font-[680]">{{ selected.deathKda ? selected.deathKda.replaceAll('/', ' / ') : '—' }}</b>
+                <span class="nz-label text-[9.5px] text-nz-muted">KDA final</span>
+                <b class="nz-num text-[18px]">{{ selected.deathKda ? selected.deathKda.replaceAll('/', ' / ') : '—' }}</b>
               </div>
               <div v-if="selected.deathAgainst" class="ml-auto flex items-center gap-2">
-                <img v-if="iconOf(selected.deathAgainst)" :src="iconOf(selected.deathAgainst)" :alt="selected.deathAgainst.name" class="size-8 rounded-full">
+                <img v-if="iconOf(selected.deathAgainst)" :src="iconOf(selected.deathAgainst)" :alt="selected.deathAgainst.name" class="size-8 rounded-full border border-nz-red/60">
                 <span class="flex flex-col">
-                  <span class="type-label text-on-night-2">Tué par</span>
-                  <b class="text-[13px] font-[700]">{{ selected.deathAgainst.name }}</b>
+                  <span class="nz-label text-[9.5px] text-nz-muted">Tué par</span>
+                  <b class="nz-cond text-[15px]">{{ selected.deathAgainst.name }}</b>
                 </span>
               </div>
             </div>
           </div>
         </div>
-        <div class="-mx-2.5 h-3.5 rounded-1 bg-line-strong shadow-card" aria-hidden="true" />
+        <div class="-mx-2.5 h-4 rounded-[3px] bg-gradient-to-b from-nz-stone to-nz-stone-deep nz-shadow" aria-hidden="true" />
         <div class="mt-4 flex flex-wrap gap-2">
-          <UiButton variant="secondary" size="sm" @click="emit('open', selected.uid)">Voir sa fiche</UiButton>
-          <UiButton v-if="canRevive" variant="primary" size="sm" :busy="busy" @click="emit('act', 'use', { item: 'revive', target: selected.uid })">
+          <button type="button" class="nz-btn-ghost nz-btn-sm" @click="emit('open', selected.uid)">Voir sa fiche</button>
+          <button
+            v-if="canRevive"
+            type="button"
+            class="nz-btn nz-btn-sm"
+            :disabled="busy"
+            :aria-busy="busy || undefined"
+            @click="emit('act', 'use', { item: 'revive', target: selected.uid })"
+          >
             Ramener · Rappel ({{ revives }})
-          </UiButton>
+          </button>
         </div>
       </div>
 
-      <section class="flex flex-col gap-3">
-        <h2 class="m-0 flex items-baseline gap-2 border-b border-line pb-2.5 text-ink">
-          <span class="type-title">{{ fallen.length }} champion{{ fallen.length > 1 ? 's' : '' }} tombé{{ fallen.length > 1 ? 's' : '' }}</span>
-          <span class="type-small text-ink-3">en {{ valid.length }} games</span>
+      <section class="flex flex-col gap-3.5">
+        <h2 class="m-0 flex items-baseline gap-2 border-b border-nz-line pb-2.5">
+          <span class="nz-cond text-[19px] tracking-[0.04em]">{{ fallen.length }} champion{{ fallen.length > 1 ? 's' : '' }} tombé{{ fallen.length > 1 ? 's' : '' }}</span>
+          <span class="text-[13px] text-nz-muted">en {{ valid.length }} games</span>
         </h2>
         <ul class="m-0 flex list-none flex-wrap gap-3.5 p-0">
           <li v-for="c in fallen" :key="c.uid">
             <button
               type="button"
-              class="relative block aspect-[2/3] w-[clamp(96px,8vw,132px)] cursor-pointer overflow-hidden rounded-t-[66px] rounded-b-1 border-[3px] bg-night p-0 text-center"
-              :class="[c.uid === selected.uid ? 'border-loss' : 'border-line-strong', c.status === 'gone' ? 'border-dashed' : '']"
+              class="relative block aspect-[2/3] w-[clamp(96px,7.5vw,140px)] cursor-pointer overflow-hidden rounded-t-[70px] rounded-b-1 border-[3px] bg-nz-stone-deep p-0 text-center transition-[border-color,box-shadow] duration-150 ease-out"
+              :class="[
+                c.uid === selected.uid ? 'border-nz-red shadow-[0_0_18px_color-mix(in_oklch,var(--nz-red)_35%,transparent)]' : 'border-nz-stone hover:border-nz-muted',
+                c.status === 'gone' ? 'border-dashed' : '',
+              ]"
               :aria-pressed="c.uid === selected.uid"
               :title="`${nuzlolShortName(c)} · ${epitaph(c)}`"
               data-photo
@@ -219,12 +232,12 @@ const onArtError = (event: Event, c: LoLNuzlolChampion) => {
                 :src="nuzlolLoadingArt(c.championId, c.skinNum)"
                 :alt="c.name"
                 loading="lazy"
-                class="absolute inset-0 size-full object-cover grayscale brightness-90"
+                class="absolute inset-0 size-full object-cover object-[50%_12%] grayscale brightness-80"
                 @error="onArtError($event, c)"
               >
-              <span class="absolute inset-x-1 bottom-1 flex flex-col rounded-1 bg-night/90 px-1 py-1 text-on-night">
-                <b class="truncate text-[12px] leading-none font-[750] uppercase">{{ c.name }}</b>
-                <small class="truncate text-[10px] text-on-night-2">Niv. {{ c.level }} · {{ c.status === 'gone' ? 'parti' : c.deathAgainst?.name ?? 'défaite' }}</small>
+              <span class="absolute inset-x-[3px] bottom-[3px] flex flex-col gap-0.5 rounded-[2px] bg-nz-deep/90 px-0.5 py-1 text-nz-text">
+                <b class="nz-cond truncate text-[12px] uppercase">{{ c.name }}</b>
+                <small class="truncate text-[9.5px] text-nz-muted">Niv. {{ c.level }} · {{ c.status === 'gone' ? 'parti' : c.deathAgainst?.name ?? 'défaite' }}</small>
               </span>
             </button>
           </li>

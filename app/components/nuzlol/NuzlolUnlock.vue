@@ -76,40 +76,40 @@ onBeforeUnmount(() => {
       <div
         v-if="current"
         :key="current.id"
-        class="pointer-events-auto flex w-[min(420px,100%)] items-center gap-4 rounded-5 border border-line bg-surface p-3.5 pr-3 shadow-float"
+        class="pointer-events-auto relative flex w-[min(330px,100%)] flex-col items-center gap-1.5 rounded-[8px] border bg-nz-panel px-[18px] pt-4 pb-[18px] text-center nz-shadow-lg"
+        :class="shiny ? 'nz-shiny-frame' : 'border-nz-gold nz-glow-gold'"
       >
+        <span class="nz-kicker inline-flex items-center gap-1.5" :class="shiny ? 'text-nz-shiny' : 'text-nz-gold'">
+          <Icon :name="shiny ? 'lucide:sparkles' : 'lucide:lock-open'" class="size-3.5" aria-hidden="true" />
+          {{ shiny ? 'Shiny débloqué' : 'Débloqué' }}
+        </span>
         <NuzlolPortrait
           v-if="current.icon"
           :champion-id="current.icon"
           :name="championName"
-          size="sm"
-          class="!w-[64px]"
+          :shiny="shiny"
+          size="lg"
+          class="my-1"
         />
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <span class="inline-flex w-fit items-center gap-1.5 rounded-1 px-2 py-0.5 text-[11.5px] font-[700] tracking-wide uppercase" :class="shiny ? 'bg-violet-soft text-violet-ink' : 'bg-win-soft text-win-ink'">
-            <Icon :name="shiny ? 'lucide:sparkles' : 'lucide:lock-open'" class="size-3.5" aria-hidden="true" />
-            {{ shiny ? 'Shiny débloqué' : 'Débloqué' }}
-          </span>
-          <p class="m-0 text-[16px] leading-tight font-[700] text-ink">{{ title }}</p>
-          <p v-if="current.text" class="m-0 text-[13px] text-ink-2">{{ current.text }}</p>
-          <form v-if="naming" class="mt-1 flex gap-2" @submit.prevent="close">
-            <label class="sr-only" :for="`nz-unlock-name-${current.id}`">Surnom</label>
-            <input
-              :id="`nz-unlock-name-${current.id}`"
-              v-model="nickname"
-              maxlength="24"
-              autocomplete="off"
-              placeholder="Petit nom… maintenant ou jamais"
-              class="h-8 min-w-0 flex-1 rounded-2 border border-line-strong bg-surface px-2.5 text-[13.5px] text-ink outline-none focus-visible:border-canopy"
-            >
-            <UiButton size="sm" type="submit">{{ nickname.trim() ? 'Nommer' : 'Sans surnom' }}</UiButton>
-          </form>
-          <p v-if="waiting" class="type-small m-0 text-ink-3">+{{ waiting }} à suivre</p>
-        </div>
+        <p class="nz-cond m-0 text-[24px] tracking-[0.03em] text-nz-text">{{ title }}</p>
+        <p v-if="current.text" class="m-0 text-[13px] text-nz-muted">{{ current.text }}</p>
+        <form v-if="naming" class="mt-1 flex w-full gap-1.5" @submit.prevent="close">
+          <label class="sr-only" :for="`nz-unlock-name-${current.id}`">Surnom</label>
+          <input
+            :id="`nz-unlock-name-${current.id}`"
+            v-model="nickname"
+            maxlength="24"
+            autocomplete="off"
+            placeholder="Petit nom… maintenant ou jamais"
+            class="nz-input h-9 flex-1 text-[13.5px]"
+          >
+          <button type="submit" class="nz-btn nz-btn-sm">{{ nickname.trim() ? 'Nommer' : 'Sans surnom' }}</button>
+        </form>
+        <p v-if="waiting" class="nz-label m-0 text-nz-muted">+{{ waiting }} à suivre</p>
         <button
           type="button"
           aria-label="Fermer"
-          class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center self-start rounded-2 text-ink-3 hover:bg-neutral-soft hover:text-ink"
+          class="absolute top-2 right-2 inline-flex size-[30px] cursor-pointer items-center justify-center rounded-1 border border-nz-line-2 bg-transparent text-nz-muted hover:border-nz-text hover:text-nz-text"
           @click="close"
         >
           <Icon name="lucide:x" class="size-4" />

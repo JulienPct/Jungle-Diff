@@ -150,73 +150,73 @@ onBeforeUnmount(() => {
     <template #default="{ titleId }">
       <div class="flex flex-col gap-5 p-5 md:p-6">
         <header class="flex flex-col gap-1 pr-10">
-          <p class="type-label m-0 text-ink-3">Couveuse</p>
-          <h2 :id="titleId" class="type-d2 m-0 text-ink">{{ item.name }}</h2>
-          <p class="type-body m-0 text-ink-2">{{ item.description }}</p>
-          <p class="type-small m-0 text-ink-3">
+          <p class="nz-kicker m-0 text-nz-gold">Couveuse</p>
+          <h2 :id="titleId" class="nz-title m-0 text-[36px]">{{ item.name }}</h2>
+          <p class="m-0 text-[14px] text-nz-text-2">{{ item.description }}</p>
+          <p class="m-0 text-[12.5px] text-nz-muted">
             Deux défis liés aux parents pour l’éclore. Les parents ne pourront plus donner d’œuf pendant {{ run.rules.eggCooldown }} games.
           </p>
         </header>
 
         <template v-if="phase === 'choose'">
-          <p v-if="available.length < 2" class="m-0 rounded-3 bg-sunken px-3 py-2 text-[13px] text-ink-2">
+          <p v-if="available.length < 2" class="m-0 rounded-1 border border-nz-amber/40 bg-nz-amber/7 px-3 py-2.5 text-[13px] text-nz-amber">
             Il faut deux champions en vie qui n’ont pas été parents d’un œuf depuis {{ run.rules.eggCooldown }} games.
           </p>
 
           <section class="flex flex-col gap-2">
-            <h3 class="type-title m-0 text-ink">
+            <h3 class="nz-label m-0 text-[13px] text-nz-muted">
               <template v-if="needed === 0">Tes champions dans le tirage</template>
               <template v-else-if="needed === 1">Choisis un parent</template>
               <template v-else>Choisis les deux parents</template>
-              <span v-if="needed" class="type-mono ml-1.5 text-ink-3">{{ chosen.length }}/{{ needed }}</span>
+              <span v-if="needed" class="ml-1.5 text-nz-gold">{{ chosen.length }}/{{ needed }}</span>
             </h3>
             <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-2.5 p-0">
               <li v-for="{ champion: c, wait, note } in rows" :key="c.uid" class="flex flex-col gap-1">
                 <button
                   type="button"
-                  class="w-full cursor-pointer rounded-4 border-0 bg-transparent p-0 text-left disabled:cursor-not-allowed disabled:opacity-50"
+                  class="block w-full cursor-pointer border-0 bg-transparent p-0 text-left disabled:cursor-not-allowed disabled:opacity-50"
                   :disabled="!needed || wait > 0"
                   :aria-pressed="needed ? chosen.includes(c.uid) : undefined"
                   @click="toggle(c.uid)"
                 >
                   <NuzlolPortrait :champion-id="c.championId" :skin-num="c.skinNum" :name="nuzlolShortName(c)" :shiny="c.shiny" :level="c.level" size="sm" :selected="chosen.includes(c.uid)" fluid />
                 </button>
-                <span class="type-small truncate text-ink-3">{{ note }}</span>
+                <span class="nz-label truncate text-[10px] text-nz-muted">{{ note }}</span>
               </li>
             </ul>
           </section>
 
-          <section v-if="preview" class="flex flex-col gap-1.5 rounded-3 bg-sunken p-3">
-            <p class="type-small m-0 text-ink-2">
+          <section v-if="preview" class="flex flex-col gap-2 rounded-1 border border-nz-line-2 bg-nz-bg-2 p-3">
+            <p class="m-0 text-[13px] text-nz-text-2">
               <template v-if="needed === 2 && chosen.length === 2">Peut éclore : </template>
               <template v-else>Au moins : </template>
-              <b class="font-semibold text-ink">{{ previewLabel || 'poste ou région inconnus' }}</b>
-              <span class="text-ink-3"> — {{ preview.pool.length }} champion{{ preview.pool.length > 1 ? 's' : '' }}{{ needed === 2 && chosen.length === 2 ? '' : ', plus ceux du parent tiré' }}</span>
+              <b class="font-semibold text-nz-text">{{ previewLabel || 'poste ou région inconnus' }}</b>
+              <span class="text-nz-muted"> — {{ preview.pool.length }} champion{{ preview.pool.length > 1 ? 's' : '' }}{{ needed === 2 && chosen.length === 2 ? '' : ', plus ceux du parent tiré' }}</span>
             </p>
             <ul v-if="version" class="m-0 flex list-none flex-wrap gap-1 p-0">
               <li v-for="c in preview.pool.slice(0, 16)" :key="c.key">
-                <img :src="getChampionIconUrl(c.id, version)" :alt="c.name" :title="c.name" class="size-7 rounded-1" loading="lazy">
+                <img :src="getChampionIconUrl(c.id, version)" :alt="c.name" :title="c.name" class="size-7 rounded-1 border border-nz-line-2" loading="lazy">
               </li>
-              <li v-if="preview.pool.length > 16" class="type-mono inline-flex h-7 items-center px-1 text-[12px] text-ink-3">+{{ preview.pool.length - 16 }}</li>
+              <li v-if="preview.pool.length > 16" class="nz-num inline-flex h-7 items-center px-1 text-[14px] text-nz-muted">+{{ preview.pool.length - 16 }}</li>
             </ul>
           </section>
 
           <div class="flex flex-wrap items-center gap-3">
-            <UiButton variant="primary" :busy="busy" :disabled="!canLay" @click="lay">
+            <button type="button" class="nz-btn" :disabled="!canLay || busy" :aria-busy="busy || undefined" @click="lay">
               <Icon name="lucide:egg" class="size-4" />
               {{ needed === 0 ? 'Lancer le tirage' : 'Pondre l’œuf' }}
               · {{ coupons > 0 ? 'avec un bon' : `${price} or` }}
-            </UiButton>
-            <span v-if="!affordable" class="type-small text-loss-ink">Pas assez d’or ({{ run.gold }}).</span>
+            </button>
+            <span v-if="!affordable" class="text-[13px] text-nz-red-ink">Pas assez d’or ({{ run.gold }}).</span>
           </div>
         </template>
 
         <section v-else-if="phase === 'draw' && egg" class="flex flex-col gap-4" aria-live="polite">
           <div v-for="({ parent, index }, i) in drawRows" :key="parent.uid" class="flex flex-col gap-1.5">
-            <span class="type-label text-ink-3">Parent {{ i + 1 }} · {{ parent.how === 'chosen' ? 'choisi' : 'tirage' }}</span>
-            <div v-if="parent.how === 'chosen'" class="flex items-center gap-3 rounded-3 bg-sunken p-2">
-              <img v-if="version" :src="getChampionIconUrl(parent.championId, version)" :alt="parent.name" class="size-12 rounded-2">
-              <span class="text-[14px] font-semibold text-ink">{{ parent.name }}</span>
+            <span class="nz-label text-nz-muted">Parent {{ i + 1 }} · {{ parent.how === 'chosen' ? 'choisi' : 'tirage' }}</span>
+            <div v-if="parent.how === 'chosen'" class="flex items-center gap-3 rounded-1 border border-nz-gold/45 bg-nz-gold/7 p-2">
+              <img v-if="version" :src="getChampionIconUrl(parent.championId, version)" :alt="parent.name" class="size-12 rounded-1 border border-nz-gold/60">
+              <span class="nz-cond text-[18px]">{{ parent.name }}</span>
             </div>
             <!-- No winner before its own roll: a strip resting on it would give the parent away. -->
             <NuzlolCaseStrip
@@ -232,7 +232,7 @@ onBeforeUnmount(() => {
 
         <section v-else-if="phase === 'reveal' && shownEgg" class="flex flex-col gap-4">
           <NuzlolEggCard :egg="shownEgg" :run="run" :pool-shown="24" />
-          <UiButton variant="primary" class="w-fit" @click="emit('close')">Mettre à couver</UiButton>
+          <button type="button" class="nz-btn w-fit" @click="emit('close')">Mettre à couver</button>
         </section>
       </div>
     </template>

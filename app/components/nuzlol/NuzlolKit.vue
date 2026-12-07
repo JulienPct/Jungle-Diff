@@ -37,19 +37,18 @@ const night = computed(() => props.tone === 'night')
 
 <template>
   <div class="flex min-w-0 flex-col gap-1.5">
-    <div class="flex flex-wrap items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-1">
       <span
         v-if="archetype"
-        class="inline-flex h-6 items-center rounded-1 px-2 text-[12px] font-[680]"
-        :class="night ? 'bg-night/80 text-on-night' : 'bg-neutral-soft text-ink'"
+        class="nz-tag mr-0.5 h-[30px] px-2 text-[12px]"
+        :class="night ? 'text-nz-text' : 'border-nz-line-2 bg-nz-bg-2 text-nz-text'"
       >{{ archetype }}</span>
       <img
         v-if="keystone"
         :src="nuzlolRuneIcon(keystone.icon)"
         :alt="keystone.name"
         :title="keystone.name"
-        class="size-7 rounded-full p-0.5"
-        :class="night ? 'bg-night/80' : 'bg-sunken'"
+        class="size-[30px] rounded-full border border-nz-gold/60 bg-nz-deep p-0.5"
       >
       <img
         v-for="id in items"
@@ -57,18 +56,18 @@ const night = computed(() => props.tone === 'night')
         :src="version ? getItemIconUrl(id, version) : ''"
         :alt="itemName(id)"
         :title="itemName(id)"
-        class="size-7 rounded-1 shadow-hair"
+        class="size-[30px] rounded-1 border border-nz-line-2 bg-nz-bg-2"
       >
       <span
         v-if="!items.length"
-        class="text-[12.5px]"
-        :class="night ? 'text-on-night-2' : 'text-ink-3'"
+        class="nz-label text-[11px]"
+        :class="night ? 'text-nz-text-2' : 'text-nz-muted'"
       >Build fixé à la 1re game qui respecte l’archétype</span>
     </div>
     <span
       v-if="!compact && source && items.length"
       class="text-[12px]"
-      :class="night ? 'text-on-night-2' : 'text-ink-3'"
+      :class="night ? 'text-nz-text-2' : 'text-nz-muted'"
     >{{ source }}</span>
   </div>
 </template>

@@ -33,7 +33,7 @@ const emit = defineEmits<{
   landed: []
 }>()
 
-const TILE = 88
+const TILE = 116
 const LANDING = 52
 const strip = ref<HTMLElement | null>(null)
 const sequence = ref<NuzlolStripTile[]>([])
@@ -105,25 +105,31 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="strip" class="relative h-[176px] overflow-hidden rounded-3 bg-night">
+  <div
+    ref="strip"
+    class="relative h-[236px] overflow-hidden rounded-2 border border-nz-line-2 bg-nz-bg-2 bg-[radial-gradient(600px_200px_at_50%_50%,color-mix(in_oklch,var(--nz-gold)_10%,transparent),transparent)] [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]"
+  >
     <div
-      class="absolute top-2 left-0 flex"
+      class="absolute top-3.5 left-0 flex"
       :class="rolling ? 'nz-roll' : ''"
       :style="{ transform: `translateX(${offset}px)`, '--nz-roll': `${duration}ms` }"
       @transitionend="finish"
     >
-      <div v-for="(tile, i) in sequence" :key="i" class="w-[88px] shrink-0 px-1">
-        <div class="relative h-[160px] overflow-hidden rounded-2 bg-night-2" data-photo>
-          <img v-if="artOf(tile)" :src="artOf(tile)" alt="" decoding="async" class="absolute inset-0 size-full object-cover" @error="onArtError($event, tile)">
-          <div class="absolute inset-0 bg-scrim-rise" />
-          <span class="absolute inset-x-1 bottom-1 flex flex-col">
-            <span class="truncate text-[11px] leading-tight font-[700] text-on-night">{{ tile.name }}</span>
-            <span v-if="tile.skinNum && tile.skinName" class="truncate text-[10px] leading-tight text-on-night-2">{{ tile.skinName }}</span>
+      <div v-for="(tile, i) in sequence" :key="i" class="w-[116px] shrink-0 px-1.5">
+        <div class="relative h-[206px] overflow-hidden rounded-2 border border-nz-line-2 bg-nz-deep" data-photo>
+          <img v-if="artOf(tile)" :src="artOf(tile)" alt="" decoding="async" class="absolute inset-0 size-full object-cover object-[50%_12%]" @error="onArtError($event, tile)">
+          <div class="nz-art-fade absolute inset-0" />
+          <span class="absolute inset-x-2 bottom-2 flex flex-col gap-0.5">
+            <span class="nz-cond truncate text-[15px] text-nz-text">{{ tile.name }}</span>
+            <span v-if="tile.skinNum && tile.skinName" class="nz-label truncate text-[9.5px] text-nz-gold-2">{{ tile.skinName }}</span>
           </span>
         </div>
       </div>
     </div>
-    <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-on-night" />
+    <!-- The needle: a red line with a notch at each end. -->
+    <span aria-hidden="true" class="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-nz-red shadow-[0_0_18px_var(--nz-red)]" />
+    <span aria-hidden="true" class="absolute top-0 left-1/2 size-0 -translate-x-1/2 border-x-[9px] border-t-[10px] border-x-transparent border-t-nz-red" />
+    <span aria-hidden="true" class="absolute bottom-0 left-1/2 size-0 -translate-x-1/2 border-x-[9px] border-b-[10px] border-x-transparent border-b-nz-red" />
   </div>
 </template>
 

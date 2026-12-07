@@ -4,7 +4,7 @@ import { nuzlolLoadingArt } from '~/utils/lol-nuzlol'
 
 /**
  * A champion's loading-screen portrait, the card every NuzLoL list is made of. A fallen champion is
- * drawn in grey; a shiny carries its star on a violet chip (gold stays the ladder's in Canopée).
+ * drawn in grey; a shiny wears the holographic sheen and frame of the standalone app, never gold.
  */
 const props = withDefaults(defineProps<{
   championId: string
@@ -45,44 +45,46 @@ const WIDTHS = { sm: 'w-[84px]', md: 'w-[120px]', lg: 'w-[176px]' } as const
 </script>
 
 <template>
+  <!-- A hovered button around the card lights its frame, as in the standalone app. -->
   <figure
-    class="relative m-0 shrink-0 overflow-hidden rounded-4 bg-night shadow-hair"
-    :class="[fluid ? 'w-full' : WIDTHS[size], selected ? 'outline-2 outline-offset-2 outline-canopy' : '']"
+    class="relative m-0 shrink-0 overflow-hidden rounded-2 border bg-nz-deep transition-[border-color,box-shadow,transform] duration-150 ease-out"
+    :class="[
+      fluid ? 'w-full' : WIDTHS[size],
+      selected ? 'border-nz-red nz-glow-red'
+      : shiny && !fallen ? 'nz-shiny-frame'
+        : 'border-nz-line-2 [button:hover>&]:-translate-y-0.5 [button:hover>&]:border-nz-gold [button:hover>&]:nz-lift',
+    ]"
   >
     <div class="relative aspect-[308/560]" data-photo>
-      <span class="absolute inset-0 flex items-center justify-center font-wide text-[1.5rem] font-[750] text-on-night-2">{{ initials }}</span>
+      <span class="nz-cond absolute inset-0 flex items-center justify-center text-[1.5rem] text-nz-muted">{{ initials }}</span>
       <img
         v-if="art"
         :key="art"
         :src="art"
         :alt="name"
         loading="lazy"
-        class="absolute inset-0 size-full object-cover transition-[filter] duration-200 ease-out"
-        :class="fallen ? 'grayscale opacity-60' : ''"
+        class="absolute inset-0 size-full object-cover object-[50%_12%] transition-[filter] duration-200 ease-out"
+        :class="fallen ? 'opacity-60 grayscale brightness-75' : ''"
         @error="onArtError"
       >
-      <div class="absolute inset-0 bg-scrim-rise" />
-      <span
-        v-if="shiny"
-        title="Shiny"
-        class="absolute top-1.5 left-1.5 inline-flex h-6 items-center gap-1 rounded-full bg-violet-soft px-2 text-[11px] font-[700] text-violet-ink"
-      >
+      <span v-if="shiny && !fallen" class="nz-holo absolute inset-0" aria-hidden="true" />
+      <div class="nz-art-fade absolute inset-0" />
+      <span v-if="level != null" title="Niveau" class="nz-tag absolute top-1.5 left-1.5 text-nz-text">
+        <template v-if="size !== 'sm'">Niv.</template> {{ level }}
+      </span>
+      <span v-if="shiny" title="Shiny" class="nz-shiny-tag absolute top-1.5 right-1.5">
         <Icon name="lucide:sparkles" class="size-3" aria-hidden="true" />
-        <span v-if="size !== 'sm'">Shiny</span>
+        <template v-if="size !== 'sm'">Shiny</template>
       </span>
       <span
-        v-if="level != null"
-        title="Niveau"
-        class="absolute top-1.5 right-1.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-night/80 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-on-night"
-      >{{ level }}</span>
-      <span
         v-if="fallen"
-        class="absolute inset-x-1.5 top-[42%] rounded-1 bg-night/80 py-1 text-center text-[11px] font-[700] tracking-[0.06em] text-on-night-loss uppercase"
+        class="nz-label absolute inset-x-1.5 top-[42%] rounded-[3px] py-1 text-center text-nz-white"
+        :class="status === 'dead' ? 'bg-nz-red/90' : 'bg-nz-deep/85 text-nz-text-2'"
       >{{ status === 'dead' ? 'Tombé' : 'Parti' }}</span>
     </div>
-    <figcaption class="absolute inset-x-0 bottom-0 px-2 pb-2">
-      <span class="block truncate text-[13px] leading-tight font-[700] text-on-night">{{ name }}</span>
-      <span v-if="sub && size !== 'sm'" class="block truncate text-[11px] leading-tight text-on-night-2">{{ sub }}</span>
+    <figcaption class="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2 pb-2">
+      <span class="nz-cond block truncate text-nz-text" :class="size === 'lg' ? 'text-[22px]' : size === 'md' ? 'text-[17px]' : 'text-[14px]'">{{ name }}</span>
+      <span v-if="sub && size !== 'sm'" class="nz-label block truncate text-[10px] text-nz-gold-2">{{ sub }}</span>
     </figcaption>
   </figure>
 </template>

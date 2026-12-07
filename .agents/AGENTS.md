@@ -128,14 +128,15 @@ public sign-up — authentication exists so a crew member can edit their own pro
   GameOn-API `CLAUDE.md`): the run is a JSON document the front renders and acts on, and it never
   decides a rule itself. Types in `app/lib/types/nuzlol.ts`, helpers in `app/utils/lol-nuzlol.ts`,
   components in `app/components/nuzlol/` (prefixed `Nuzlol`), shared state (patch data, toasts) in
-  `useNuzlolStore`. Linked from the header and the mobile bar.
+  `useNuzlolStore`. Linked from the header and the mobile bar. It wears its own skin, the standalone
+  app's (see Design System, "NuzLoL skin").
   - `/nuzlol` — the crew leaderboard (best run of each player, server-rendered: it is anonymous
     upstream), then, after mount, the viewer's current run, the form that starts one (queue: Solo/Duo,
     Flex or Normale with a virtual MMR rank) and their memorial. Starting a run archives the current
     one, after a confirmation.
   - **Rules are an admin setting.** Only `gameon_admin` holders edit them: on `/nuzlol` (the profile's
-    last rules, sent with the new run) and in a run's Règles tab. Everyone else sees them read-only
-    (the form's `fieldset` is disabled) and starts on the defaults. The API enforces it: `POST runs`
+    last rules, sent with the new run) and in a run's Règles tab. Everyone else never sees them —
+    no rules toggle on `/nuzlol`, no Règles tab on a run — and starts on the defaults. The API enforces it: `POST runs`
     drops a non-admin's `rules`, the `rules` action answers 403, `GET me` offers the defaults.
   - `/nuzlol/run/[id]` — read after mount (`canEdit` depends on the session): a night hero over the
     last played champion's splash, Synchroniser (`POST runs/{id}/sync?refresh=true`), pause / resume /
@@ -380,13 +381,39 @@ public sign-up — authentication exists so a crew member can edit their own pro
   the podium) or on a night pill (`bg-night/80 text-on-night`). The element holding the art carries
   `data-photo`, which `docs/canopee/tools/contrast-audit.mjs` uses to test the text over it against
   both a white and a black picture. Splash art appears on the podium, the player of the week, the
-  three heroes (profile, match, NuzLoL run) and NuzLoL's capture reveal, nowhere else. NuzLoL's cards
-  use the champions' loading-screen art instead (`NuzlolPortrait`, over `bg-scrim-rise`).
-- **Violet marks a NuzLoL shiny** (`violet-soft` / `violet-ink`, the ACE accolade's tokens), never
-  gold: gold keeps its four uses above.
+  three heroes (profile, match, NuzLoL run), NuzLoL's capture reveal and the NuzLoL hub's banner
+  (the lead champion of the three best runs), nowhere else. NuzLoL's cards use the champions'
+  loading-screen art instead (`NuzlolPortrait`, over the `nz-art-fade` gradient).
+- **NuzLoL skin.** The NuzLoL pages (`/nuzlol`, `/nuzlol/run/[id]`) do not look like Canopée: they
+  wear the standalone NuzLoL app's game-like look, which the players asked for. Its raw values are the
+  `--nz-*` tokens in `main.css` (dark panels, red actions, gold accents, violet-pink shinies),
+  identical in both themes — the NuzLoL space stays dark, like `night` — and mapped as `nz-*` colours
+  (`bg-nz-panel`, `text-nz-gold`, `border-nz-line-2`…). Rules:
+  - Each page's root is `nz-skin nz-stage`, full-bleed between the header and the footer. `.nz-skin`
+    (in the base layer) re-points every Canopée name at the NuzLoL palette, so a `UiSwitch`, a
+    `UiEmptyState` or a `text-ink` inside it draws dark without a second vocabulary. A teleported
+    NuzLoL dialog (`NuzlolModal`) carries `nz-skin` itself, since it leaves the page's tree.
+  - Its utilities: type `nz-huge` / `nz-title` / `nz-cond` / `nz-kicker` / `nz-label` / `nz-num`
+    (Archivo at its narrowest width, 62 %, in capitals, standing in for the zip's Barlow Condensed);
+    surfaces `nz-panel`, `nz-panel-gold`, `nz-panel-red`; actions `nz-btn` (red, the call to
+    action), `nz-btn-ghost`, `nz-btn-light`, sized by `nz-btn-sm` / `nz-btn-lg` (variables, so the
+    order Tailwind emits them in never matters); `nz-input`, `nz-chip`, `nz-tag` (over art),
+    `nz-art-fade`, `nz-card-back` (a face-down starter), `nz-coin`, `nz-ping`, `nz-holo`,
+    `nz-shiny-frame`, `nz-shiny-tag`, `nz-glow-gold` / `nz-glow-red`, `nz-shadow`, `nz-stone-frame`.
+    NuzLoL components use native `<button class="nz-btn">` rather than `UiButton`.
+  - Colour roles inside it: **red** is the action and the danger (buttons, the tab underline, the
+    case-opening needle, a selected card, a loss); **gold** is NuzLoL's accent — wins, levels, shop
+    gold, links, captures, the current palier — so Canopée's "four uses of gold" do not apply there;
+    **violet-pink** (`nz-shiny`, `nz-holo`) marks a shiny and nothing else, never gold; green is a
+    gain (LP, a met goal), amber a caprice or a risk, teal a shared game.
+  - Motion is the zip's too, and only there: cards lift 2–6 px on hover, starters flip face up, the
+    capture art arrives overexposed, and a few loops run (the open-wheel dot, the "here" pin, the shiny
+    sheen, a rocking egg, a paused run's pulse). `prefers-reduced-motion` still stops them all.
+  - Still no raw colour in a `.vue` file: a new NuzLoL colour is a `--nz-*` token first.
 - **Motion**: state transitions 120–200 ms with `ease-out`; no spring, no hover lift, no decorative
   loop. The one orchestrated moment is the ladder reordering (620 ms, `ease-glide`, FLIP). The live dot
-  and spinners are the only infinite animations. `prefers-reduced-motion` is honoured globally.
+  and spinners are the only infinite animations. `prefers-reduced-motion` is honoured globally. The
+  NuzLoL skin is the one exception (see "NuzLoL skin").
 - **Primitives** live in `app/components/ui/` and are used through their `Ui` prefix: `UiButton`
   (primary / secondary / quiet / gold / night, sm / md / lg, `busy`), `UiSegmented` (`v-model`),
   `UiSwitch` (`role="switch"`), `UiPlayerChip`, `UiPanel` (props `title`, `heading-tag`, `title-id`,
