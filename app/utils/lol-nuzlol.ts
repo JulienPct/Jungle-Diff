@@ -118,14 +118,26 @@ export const NUZLOL_KIT_SOURCES: Record<string, string> = {
   'first-game': 'Fixé par la 1re game qui respecte l’archétype',
   game: 'Fixé par une game',
   opgg: 'Build le plus joué (OP.GG)',
+  snapshot: 'Build OP.GG mémorisé',
+  archetype: 'Archétype imposé, objets complétés en jouant',
   kill: 'Build exact du joueur tué',
+}
+
+const NUZLOL_DEATH_CAUSES: Record<string, string> = {
+  defeat: 'Une défaite, une vie.',
+  neglect: 'Trop longtemps délaissé dans l’équipe.',
+  pc: 'Trop longtemps au PC sans être joué.',
+}
+
+/** Why a champion left the run, in a sentence. */
+export function nuzlolDeathCause(cause: string | null | undefined): string {
+  return cause ? NUZLOL_DEATH_CAUSES[cause] ?? '' : ''
 }
 
 export function nuzlolKitSource(kit: LoLNuzlolKit | null | undefined): string {
   if (!kit) return ''
   const base = NUZLOL_KIT_SOURCES[kit.from] ?? kit.from
   if (kit.from === 'kill' && kit.victim) return `${base} (${kit.victim})`
-  if (kit.from === 'opgg' && kit.role) return `${base} · ${kit.role}`
   if (kit.from === 'game' && kit.game) return `${base} (game ${kit.game})`
   return base
 }

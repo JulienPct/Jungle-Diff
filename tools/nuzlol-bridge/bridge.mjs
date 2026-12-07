@@ -189,9 +189,12 @@ async function tick() {
 
   if (IN_GAME.has(state.phase)) {
     const session = await lcu.get('/lol-gameflow/v1/session')
+    const queueId = Number(session?.gameData?.queue?.id) || null
     currentGameId = session?.gameData?.gameId ? String(session.gameData.gameId) : currentGameId
     const live = await request({ port: 2999, pathname: '/liveclientdata/allgamedata', timeout: 2500 })
-    state.live = live.ok ? parseLive(live.data, currentGameId) : null
+    const parsed = live.ok ? parseLive(live.data, currentGameId) : null
+    // The queue lets the API refuse a game of another queue (Flex in a Solo/Duo run…) at once.
+    state.live = parsed ? { ...parsed, queueId } : null
   } else {
     state.live = null
     // The game that was running is over: the page asks the API to sync it at once.

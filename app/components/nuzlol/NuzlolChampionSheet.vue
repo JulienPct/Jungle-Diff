@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useNuzlolVoice } from '~/composables/useNuzlolVoice'
 import { useNuzlolStore } from '~/stores/nuzlol'
 import { getItemIconUrl } from '~/utils/ddragon'
-import { NUZLOL_HOW_LABELS, nuzlolEggWait, nuzlolExtraSlots, nuzlolPlainText, nuzlolRuneIcon } from '~/utils/lol-nuzlol'
+import { NUZLOL_HOW_LABELS, nuzlolDeathCause, nuzlolEggWait, nuzlolExtraSlots, nuzlolPlainText, nuzlolRuneIcon } from '~/utils/lol-nuzlol'
 import { formatDecimal } from '~/utils/number'
 import type { LoLNuzlolAction, LoLNuzlolActionRequest, LoLNuzlolChampion, LoLNuzlolRunDto } from '~/lib/types'
 import NuzlolKit from './NuzlolKit.vue'
@@ -127,7 +127,7 @@ const rename = () => {
 
           <p v-else-if="c.status !== 'alive'" class="m-0 rounded-3 bg-loss-soft p-3 text-[13px] text-loss-ink">
             {{ c.status === 'dead' ? 'Tombé au combat' : 'Parti' }}{{ c.deathGame ? ` à la game ${c.deathGame}` : '' }}{{ c.deathAgainst ? `, face à ${c.deathAgainst.name}` : '' }}{{ c.deathKda ? ` (${c.deathKda})` : '' }}.
-            {{ c.deathCause }}
+            {{ nuzlolDeathCause(c.deathCause) }}
           </p>
 
           <dl class="m-0 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -255,12 +255,19 @@ const rename = () => {
           <p v-if="c.shiny" class="m-0 text-[12.5px] text-violet-ink">Shiny : il joue ce qu’il veut, objets et runes libres.</p>
         </section>
 
+        <p v-if="c.status === 'alive' && !inTeam && run.rules.pcLeaveAfter" class="m-0 rounded-3 bg-sunken px-3 py-2 text-[12.5px] text-ink-2">
+          Au PC, son affinité est figée. Pas joué depuis {{ c.pcIdle }} game{{ c.pcIdle > 1 ? 's' : '' }} : au bout de {{ run.rules.pcLeaveAfter }}, il part à la suivante.
+        </p>
+
         <section v-if="editable" class="flex flex-wrap items-end gap-2 border-t border-line pt-4">
-          <label class="flex min-w-[200px] flex-1 flex-col gap-1">
-            <span class="text-[12.5px] font-semibold text-ink">Surnom</span>
-            <input v-model="nickname" maxlength="24" class="h-9 rounded-2 border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus-visible:border-canopy" @keydown.enter.prevent="rename">
-          </label>
-          <UiButton size="sm" :disabled="busy || nickname.trim() === c.nickname" @click="rename">Renommer</UiButton>
+          <!-- As in Pokémon: a nickname is given on arrival (until its first game) or on evolving, never after. -->
+          <template v-if="c.renameOpen">
+            <label class="flex min-w-[200px] flex-1 flex-col gap-1">
+              <span class="text-[12.5px] font-semibold text-ink">Surnom · à son arrivée ou à son évolution seulement</span>
+              <input v-model="nickname" maxlength="24" class="h-9 rounded-2 border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus-visible:border-canopy" @keydown.enter.prevent="rename">
+            </label>
+            <UiButton size="sm" :disabled="busy || nickname.trim() === c.nickname" @click="rename">Donner ce surnom</UiButton>
+          </template>
           <UiButton size="sm" :disabled="busy" @click="act('move', { to: inTeam ? 'pc' : 'team' })">
             {{ inTeam ? 'Ranger au PC' : 'Mettre dans l’équipe' }}
           </UiButton>

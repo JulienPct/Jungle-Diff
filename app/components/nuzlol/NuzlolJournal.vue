@@ -3,10 +3,11 @@ import { computed, ref } from 'vue'
 import { useNuzlolStore } from '~/stores/nuzlol'
 import { getChampionIconUrl } from '~/utils/ddragon'
 import { formatClock, formatDayMonth } from '~/utils/date'
-import { nuzlolPlainText } from '~/utils/lol-nuzlol'
+import { NUZLOL_MODE_LABELS, nuzlolPlainText } from '~/utils/lol-nuzlol'
 import { formatSigned } from '~/utils/number'
 import { formatQueueShort } from '~/lib/utils/lol'
-import type { LoLNuzlolGameRecord, LoLNuzlolRunDto } from '~/lib/types'
+import { tierLabel } from '~/utils/lol-tier'
+import type { LoLNuzlolGameRecord, LoLNuzlolMateDto, LoLNuzlolRunDto } from '~/lib/types'
 
 /**
  * The run's memory: every game the API applied (valid or not, and why), then the journal the
@@ -37,7 +38,19 @@ const FILTERS = [
 const filter = ref<typeof FILTERS[number]['value']>('all')
 
 const version = computed(() => store.meta?.version ?? '')
-const games = computed(() => [...props.dto.run.games].reverse().map(g => ({ g, notes: nuzlolPlainText(notes(g).join(' · ')) })))
+const games = computed(() => [...props.dto.run.games].reverse().map(g => ({
+  g,
+  notes: nuzlolPlainText(notes(g).join(' · ')),
+  mates: (g.matchId && props.dto.mates?.[g.matchId]) || [],
+})))
+
+/** How a mate's game went, for them. */
+const mateResult = (m: LoLNuzlolMateDto) => {
+  if (!m.valid) return 'ne comptait pas pour sa run'
+  if (m.died) return 'mort au combat'
+  return m.win ? 'victoire' : 'défaite'
+}
+const mateRank = (m: LoLNuzlolMateDto) => (m.rank?.tier ? tierLabel({ tier: m.rank.tier, rank: m.rank.division }) : 'Non classé')
 const journal = computed(() => {
   const all = [...props.dto.run.journal].reverse()
   if (filter.value === 'all') return all
@@ -87,9 +100,9 @@ const notes = (g: LoLNuzlolGameRecord): string[] => {
       <UiEmptyState v-if="!games.length" title="Aucune game pour l’instant" description="Les games jouées dans la file de la run apparaissent ici après la synchronisation." :panel="false" />
       <ol v-else class="m-0 flex list-none flex-col gap-2 p-0">
         <li
-          v-for="{ g, notes: summary } in games"
+          v-for="{ g, notes: summary, mates } in games"
           :key="g.gameId"
-          class="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-4 border border-line bg-surface px-3 py-2.5"
+          class="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-4 border border-line bg-surface px-3 py-2.5"
           :class="g.valid ? '' : 'opacity-70'"
         >
           <img v-if="g.championId && version" :src="getChampionIconUrl(g.championId, version)" :alt="g.championName" class="size-10 rounded-2">
@@ -97,6 +110,9 @@ const notes = (g: LoLNuzlolGameRecord): string[] => {
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
               <span class="text-[14px] font-[680] text-ink">{{ g.championName }}</span>
+              <span v-if="mates.length" class="inline-flex h-5 items-center gap-1 self-center rounded-full bg-sunken px-2 text-[11.5px] font-[650] text-ink-2">
+                <Icon name="lucide:users" class="size-3" aria-hidden="true" />À {{ mates.length + 1 }} nuzlockers
+              </span>
               <span class="type-mono text-[12px] text-ink-3">#{{ g.no }} · {{ formatQueueShort(g.queueId) }} · {{ formatDayMonth(g.endedOn) }} {{ formatClock(g.endedOn) }}</span>
             </span>
             <span class="type-small truncate text-ink-2">
@@ -113,6 +129,31 @@ const notes = (g: LoLNuzlolGameRecord): string[] => {
             >{{ formatSigned(g.lpDelta) }} LP</span>
             <NuxtLink v-if="g.matchId" :to="`/game/${g.matchId}/${dto.player.id}`" class="type-small text-canopy">Partie</NuxtLink>
           </span>
+          <ul v-if="mates.length" class="col-span-3 m-0 flex list-none flex-col gap-1.5 border-t border-line p-0 pt-2" :aria-label="`Joué avec ${mates.length} autre${mates.length > 1 ? 's' : ''} run${mates.length > 1 ? 's' : ''}`">
+            <li v-for="m in mates" :key="m.runId" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-3 bg-sunken px-2.5 py-2">
+              <img v-if="m.championId && version" :src="getChampionIconUrl(m.championId, version)" :alt="m.championName" class="size-7 rounded-full">
+              <span class="flex min-w-0 flex-col">
+                <span class="text-[13px] text-ink">
+                  <b class="font-[680]">{{ m.player.nickname }}</b>
+                  <span class="text-ink-3"> · {{ m.ally ? 'avec toi' : 'en face' }} · {{ m.championName }}, {{ mateResult(m) }}</span>
+                </span>
+                <span class="type-mono text-[11.5px] text-ink-3">Run #{{ m.number }} · {{ NUZLOL_MODE_LABELS[m.mode] ?? m.mode }} · {{ mateRank(m) }}</span>
+              </span>
+              <span class="ml-auto flex items-center gap-1" :aria-label="`Équipe de ${m.player.nickname} aujourd’hui`">
+                <template v-for="c in m.team" :key="c.championId + c.nickname">
+                  <img
+                    v-if="version"
+                    :src="getChampionIconUrl(c.championId, version)"
+                    :alt="c.nickname || c.name"
+                    :title="`${c.nickname || c.name} · niv. ${c.level}${c.shiny ? ' · shiny' : ''}`"
+                    class="size-6 rounded-full"
+                    :class="c.shiny ? 'ring-2 ring-violet-ink' : ''"
+                  >
+                </template>
+              </span>
+              <NuxtLink :to="`/nuzlol/run/${m.runId}`" class="type-small text-canopy">Voir sa run</NuxtLink>
+            </li>
+          </ul>
         </li>
       </ol>
     </template>

@@ -32,7 +32,7 @@ export interface LoLNuzlolKit {
   items: number[]
   keystone: number | null
   page: LoLNuzlolRunePage | null
-  /** `first-game`, `game`, `opgg` or `kill`. */
+  /** `snapshot` (memorised OP.GG build), `archetype` (archetype alone, items filled in by games), `game`, `opgg` or `kill`; `first-game` on runs from before. */
   from: string
   role: string | null
   victim: string | null
@@ -85,10 +85,14 @@ export interface LoLNuzlolChampion {
   perksUsed: LoLNuzlolPerksUsed
   pendingRecord: string | null
   nickname: string
+  /** A nickname may still be given: on arrival (until its first game) or on evolving. */
+  renameOpen: boolean
   level: number
   status: LoLNuzlolChampionStatus
   affinity: number
   idle: number
+  /** Counted games spent on the PC since it was last played. */
+  pcIdle: number
   sad: boolean
   obtainedOn: string
   obtainedHow: LoLNuzlolObtainedHow
@@ -367,6 +371,8 @@ export interface LoLNuzlolRules {
   neglectAfter: number
   leaveAfter: number
   leaveChance: number
+  /** On the PC: after this many games without being played, it leaves at the next one (0 for never). */
+  pcLeaveAfter: number
   checkBuild: boolean
   buildPenalty: string
   streakBonus: boolean
@@ -479,6 +485,37 @@ export interface LoLNuzlolRunSummaryDto {
   maxLevel: number
 }
 
+/** A champion of another run's team, as shown in a shared game. */
+export interface LoLNuzlolMateChampionDto {
+  championId: string
+  name: string
+  nickname: string
+  skinNum: number
+  level: number
+  shiny: boolean
+}
+
+/** Another crew member's run that played the same game, computed by the API on every read. */
+export interface LoLNuzlolMateDto {
+  runId: number
+  number: number
+  mode: LoLNuzlolMode
+  status: LoLNuzlolRunStatus
+  player: LoLNuzlolPlayerRefDto
+  /** Same team; `false` means they faced each other. */
+  ally: boolean
+  championId: string | null
+  championName: string
+  /** Whether the game counted in *their* run. */
+  valid: boolean
+  win: boolean
+  died: boolean
+  no: number
+  /** Their run's rank and team today, not at the time of the game. */
+  rank: LoLNuzlolRank | null
+  team: LoLNuzlolMateChampionDto[]
+}
+
 export interface LoLNuzlolRunDto {
   run: LoLNuzlolRunState
   player: LoLNuzlolPlayerRefDto
@@ -490,6 +527,8 @@ export interface LoLNuzlolRunDto {
   championStatus: Record<string, LoLNuzlolChampionStatusDto>
   /** Skins the owner owns, by champion key, for wheel candidates and champions able to evolve. */
   ownedSkins: Record<string, LoLNuzlolSkinDto[]>
+  /** Other crew runs that played the same games, by match id. Absent on API builds before multiplayer. */
+  mates?: Record<string, LoLNuzlolMateDto[]>
   syncMessage: string | null
   lastSyncOn: string | null
 }
@@ -600,6 +639,8 @@ export interface LoLNuzlolLiveRequestDto {
   gameId: string
   championId: string
   gameTime: number
+  /** Queue of the game in progress, when the client tells it. */
+  queueId?: number | null
   enemies: LoLNuzlolLiveEnemyDto[]
 }
 

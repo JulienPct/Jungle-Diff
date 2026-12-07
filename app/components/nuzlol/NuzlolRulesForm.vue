@@ -72,6 +72,7 @@ const GROUPS: Group[] = [
       { key: 'neglectAfter', label: 'Triste après … games sans jouer', hint: '0 désactive.', min: 0, max: 50 },
       { key: 'leaveAfter', label: 'Peut partir après … games sans jouer', hint: '0 désactive.', min: 0, max: 50 },
       { key: 'leaveChance', label: 'Chance qu’il parte', min: 0, max: 100, suffix: '%' },
+      { key: 'pcLeaveAfter', label: 'Quitte le PC après … games sans jouer', hint: 'Il part à la game suivante. 0 désactive.', min: 0, max: 100 },
     ],
     switches: [],
   },

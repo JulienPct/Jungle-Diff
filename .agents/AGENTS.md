@@ -182,6 +182,26 @@ public sign-up — authentication exists so a crew member can edit their own pro
     game is applied.
   - **Team changes.** One is earned every `rules.teamChangeEvery` valid games (10), won or lost — no
     longer every 5 wins. A run created before keeps the value its rules were saved with.
+  - **A build is fixed before the first game, always.** A champion arrives with the API's memorised
+    OP.GG build (`kit.from` `snapshot`, shipped with the API for every champion) or, failing that, its
+    archetype alone (`archetype`, items filled in by games); OP.GG replaces it while the champion has
+    not played. A game played with a champion whose build is not fixed does not count, and the live
+    strip says so beforehand. No position is ever imposed: the front never shows the kit's role.
+  - **The build check is lenient.** Item order never matters; a part of the build, a component or an
+    upgrade respects it; once every build item is there, extra items from a long game do not count; a
+    support item is ignored (short game, ended up support) unless the player has six finished items.
+  - **Playing together shows.** The API adds `dto.mates` (by `matchId`) on every run read: the other
+    crew runs that have the same game — who, `ally` or facing, their champion and result for *their*
+    run, and their rank and team **today**. Nothing is stored, so a mate whose run syncs later still
+    appears. `NuzlolJournal` puts an "À N nuzlockers" chip on the game and a row per mate with a link
+    to their run. `mates` is optional: older API builds lack it.
+  - **The PC is not a shelf.** A champion not played for `rules.pcLeaveAfter` games (20) leaves at the
+    next one (`deathCause` `pc`); the sheet shows its `pcIdle`.
+  - **Nicknames as in Pokémon**: only while `renameOpen` — on arrival, until its first game, and on
+    evolving. The sheet offers the field only then.
+  - **Shop**: the Rappel costs 2000, the Lien d’amitié (`bond`, 350) gives +3 affinity without reaching
+    the whim. Shiny odds are 1/1000. A game of another queue never counts; the bridge sends the
+    queue (`queueId`) so the live strip says so during the game.
   - **Voices, and one chime.** A starter reveal, a capture and the sheet play the champion's pick line
     from CommunityDragon (`champion-choose-vo`, French first). The one sound effect is the unlock
     chime, asked for by the players: a champion joining the run (a kill drop, live or synced, or a

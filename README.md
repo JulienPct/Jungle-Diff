@@ -169,6 +169,12 @@ by winning capture games (a case-opening wheel) or dropped by the enemies you ki
 the champion you played. Every crew member runs their own; everyone can read them; the crew
 leaderboard ranks each player's best run by games survived, then average elo.
 
+- **Rules of 2026-12-07**: a build is fixed before a champion's first game (a memorised OP.GG build
+  shipped with the API, OP.GG's live one if it answers first, at worst the archetype alone) — a game
+  without one does not count, and that case cannot arise any more; no position is imposed; a champion
+  left 20 games on the PC leaves at the 21st; nicknames only on arrival or on evolving; Rappel at 2000;
+  a Lien d’amitié (+3 affinity) in the shop; shiny at 1/1000; another queue never counts, live included.
+
 - **The rules run on the GameOn API** (`lol/nuzlol/...`): the run is a JSON document, the engine is a
   C# port of the original NuzLoL engine, and games are read from the API's own match store as the
   crew's accounts sync. A background job applies new games every 3 minutes. The front renders the
@@ -192,6 +198,10 @@ leaderboard ranks each player's best run by games survived, then average elo.
   (about 11 s) — and once every champion never faced is in the run, it draws among every champion
   not in it; a kill drop wears the skin of the champion killed when the player owns it.
 - **Team changes**: one every 10 games, won or lost (a "Ticket d’équipe" in the shop adds one).
+- **Lenient build check**: item order never matters, components and upgrades count, extra items are
+  fine once the build is complete, and a support item is ignored unless the player is full items.
+- **Playing together**: a game also played by another crew member's run carries an "À N nuzlockers"
+  chip in the Journal, with a preview of each run (champion, result, rank, team) and a link to it.
 - **Rules are for admins**: only `gameon_admin` holders change a run's rules; the API enforces it.
 - **Sound**: champion pick lines from CommunityDragon, in French first, and one short synthesized
   chime with the "Débloqué" popup when a champion joins the run (kill drop or egg).
