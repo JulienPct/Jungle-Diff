@@ -126,10 +126,12 @@ public sign-up — authentication exists so a crew member can edit their own pro
     drops a non-admin's `rules`, the `rules` action answers 403, `GET me` offers the defaults.
   - `/nuzlol/run/[id]` — read after mount (`canEdit` depends on the session): a night hero over the
     last played champion's splash, Synchroniser (`POST runs/{id}/sync?refresh=true`), pause / resume /
-    undo / abandon, the voice toggle, then the starter reveal while the run is in `starter`, else six
+    undo / abandon, the voice toggle, then the starter reveal while the run is in `starter`, else seven
     tabs — Aventure (the rank mountain `NuzlolMountain`, next round, team, journal), Équipe (team and
-    PC, swaps), Roue (`NuzlolWheel`, the case-opening strip), Boutique (shop, bag, incubator), Journal
-    (games and events) and Règles. `NuzlolCaseStrip` is the case-opening strip itself, shared by the
+    PC, swaps), Roue (`NuzlolWheel`, the case-opening strip), Mémorial (`NuzlolMemorial`, the
+    standalone app's headstones: the run's toll — fallen, games, LP, games per death, the nemesis —
+    the last fallen on a large arched stone over a night plate, the others on small stones that pick it,
+    and a revive from the bag), Boutique (shop, bag, incubator), Journal (games and events) and Règles. `NuzlolCaseStrip` is the case-opening strip itself, shared by the
     wheel and the eggs: loading-screen tiles (champion art with its skin, falling back to the base art
     when Data Dragon lacks a skin's), gliding for a `duration` — 11 s on the wheel, 7 s per egg parent.
     The wheel's tiles mix the candidates with the skins the player owns of them (`dto.ownedSkins`) and
@@ -140,7 +142,9 @@ public sign-up — authentication exists so a crew member can edit their own pro
   - **Fusion eggs.** The three eggs differ only by who picks the parents: "Œuf mystère" draws both,
     "Œuf croisé" lets the player pick one, "Œuf sur mesure" both. `NuzlolEggDialog` picks them, sends
     `buy` with `parents`, then rolls one `NuzlolCaseStrip` per drawn parent to the API's draw and
-    shows the egg (`NuzlolEggCard`: parents with their position and region, what may hatch — a
+    shows the egg — nothing of the draw before the last strip lands: a strip gets its winner only when
+    its own roll starts (one resting on it would give the parent away), and the page drops the `buy`
+    toast of an egg, which names the parents. It then shows the egg (`NuzlolEggCard`: parents with their position and region, what may hatch — a
     champion sharing a parent's main position or region — and the two goals tied to the parents). A
     parent waits `rules.eggCooldown` games (5) before another egg; the sheet says so. Positions and
     regions come from the API's meta (OP.GG and Riot Universe, read server-side: no CSP change). A

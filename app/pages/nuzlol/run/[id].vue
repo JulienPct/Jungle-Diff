@@ -14,6 +14,7 @@ import type { LoLNuzlolAction, LoLNuzlolActionRequest, LoLNuzlolActionResultDto,
 import NuzlolAdventure from '~/components/nuzlol/NuzlolAdventure.vue'
 import NuzlolChampionSheet from '~/components/nuzlol/NuzlolChampionSheet.vue'
 import NuzlolJournal from '~/components/nuzlol/NuzlolJournal.vue'
+import NuzlolMemorial from '~/components/nuzlol/NuzlolMemorial.vue'
 import NuzlolRulesForm from '~/components/nuzlol/NuzlolRulesForm.vue'
 import NuzlolShop from '~/components/nuzlol/NuzlolShop.vue'
 import NuzlolStarterReveal from '~/components/nuzlol/NuzlolStarterReveal.vue'
@@ -43,7 +44,7 @@ const syncing = ref(false)
 const openUid = ref<string | null>(null)
 const now = ref(0)
 
-type Tab = 'adventure' | 'team' | 'wheel' | 'shop' | 'journal' | 'rules'
+type Tab = 'adventure' | 'team' | 'wheel' | 'memorial' | 'shop' | 'journal' | 'rules'
 const tab = ref<Tab>('adventure')
 
 const requests = new AbortController()
@@ -81,9 +82,9 @@ const load = async (quiet = false) => {
   }
 }
 
-const apply = (result: LoLNuzlolActionResultDto) => {
+const apply = (result: LoLNuzlolActionResultDto, quietToasts = false) => {
   dto.value = result.run
-  if (result.toasts.length) store.push(result.toasts)
+  if (result.toasts.length && !quietToasts) store.push(result.toasts)
 }
 
 const refuse = (error: unknown, fallback: string) => {
@@ -97,7 +98,9 @@ const act = async (action: LoLNuzlolAction, request: LoLNuzlolActionRequest = {}
   if (busy.value) return
   busy.value = true
   try {
-    apply(await api.actOnNuzlolRun(runId.value, action, request, requests.signal))
+    // A laid egg reveals its parents in its own dialog, after the strip: its toast would give them away.
+    const egg = action === 'buy' && !!request.item?.startsWith('egg_')
+    apply(await api.actOnNuzlolRun(runId.value, action, request, requests.signal), egg)
   } catch (error) {
     refuse(error, 'L’API n’a pas répondu. Réessaie dans un instant.')
   } finally {
@@ -154,10 +157,13 @@ const closedWheels = computed(() => (run.value?.wheels.filter(w => w.status === 
 const syncedAgo = computed(() => (dto.value?.lastSyncOn && now.value ? timeAgo(dto.value.lastSyncOn, now.value) : null))
 const wheelChampionName = (uid: string | null) => (run.value && uid ? nuzlolChampion(run.value, uid)?.name ?? '' : '')
 
+const fallenCount = computed(() => run.value?.champions.filter(c => c.status !== 'alive').length ?? 0)
+
 const TABS = computed<UiSegmentedOption<Tab>[]>(() => [
   { value: 'adventure', label: 'Aventure' },
   { value: 'team', label: 'Équipe' },
   { value: 'wheel', label: openWheels.value.length ? `Roue · ${openWheels.value.length}` : 'Roue' },
+  { value: 'memorial', label: fallenCount.value ? `Mémorial · ${fallenCount.value}` : 'Mémorial' },
   { value: 'shop', label: 'Boutique' },
   { value: 'journal', label: 'Journal' },
   { value: 'rules', label: 'Règles' },
@@ -320,6 +326,8 @@ useSeoMeta({
               </ul>
             </section>
           </div>
+
+          <NuzlolMemorial v-else-if="tab === 'memorial'" :dto="dto" :busy="busy" @open="openUid = $event" @act="act" />
 
           <NuzlolShop v-else-if="tab === 'shop'" :dto="dto" :busy="busy" @act="act" />
 

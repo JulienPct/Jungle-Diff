@@ -218,10 +218,11 @@ onBeforeUnmount(() => {
               <img v-if="version" :src="getChampionIconUrl(parent.championId, version)" :alt="parent.name" class="size-12 rounded-2">
               <span class="text-[14px] font-semibold text-ink">{{ parent.name }}</span>
             </div>
+            <!-- No winner before its own roll: a strip resting on it would give the parent away. -->
             <NuzlolCaseStrip
               v-else
               :candidates="drawTiles"
-              :winner="tileOf(index)"
+              :winner="spinKeys[index] ? tileOf(index) : null"
               :spin-key="spinKeys[index] ?? null"
               :duration="7000"
               @landed="landed(index)"

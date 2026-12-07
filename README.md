@@ -174,12 +174,13 @@ leaderboard ranks each player's best run by games survived, then average elo.
   crew's accounts sync. A background job applies new games every 3 minutes. The front renders the
   document and sends actions; it never decides a rule.
 - **Pages**: `/nuzlol` (leaderboard, your run, new run with its rules, memorial) and
-  `/nuzlol/run/[id]` (hero, starter reveal, then Aventure / Équipe / Roue / Boutique / Journal /
-  Règles, and a sheet per champion).
+  `/nuzlol/run/[id]` (hero, starter reveal, then Aventure / Équipe / Roue / Mémorial / Boutique /
+  Journal / Règles, and a sheet per champion). The Mémorial tab draws the run's fallen champions on
+  headstones, like the standalone app.
 - **Fusion eggs**: three eggs, told apart only by who picks the two parents (drawn, one picked, both
   picked). A drawn parent rolls on the case-opening strip; the egg can hatch a champion sharing a
   parent's main position (OP.GG) or region (Riot Universe), once two goals tied to the parents are
-  met. A parent waits 5 games before another egg.
+  met. Nothing of the draw shows before the strips land. A parent waits 5 games before another egg.
 - **Every game is worth something**: the capture game, an objective paid in shop gold (win with N
   kills, the dragon soul, a Baron, deathless…) or, rarely (8 %), double XP. The MVP earns gold (50 by
   default) and one extra level too (3 levels at most with double XP: the bonuses add up). Rounds open every 70 LP.
