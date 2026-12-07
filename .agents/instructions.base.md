@@ -184,8 +184,11 @@ public sign-up — authentication exists so a crew member can edit their own pro
     to their run. `mates` is optional: older API builds lack it.
   - **The PC is not a shelf.** A champion not played for `rules.pcLeaveAfter` games (20) leaves at the
     next one (`deathCause` `pc`); the sheet shows its `pcIdle`.
-  - **Nicknames as in Pokémon**: only while `renameOpen` — on arrival, until its first game, and on
-    evolving. The sheet offers the field only then.
+  - **Nicknames as in Pokémon, at the moment of arrival.** A starter and a wheel capture are named in
+    their reveal; a drop or an egg in `NuzlolUnlock`, which then shows a field and waits (the toast
+    carries the champion's `uid`): closing it without a name sends `rename` with `nickname: null`,
+    which ends the chance. Afterwards only an evolved champion (`preEvolution`) can be renamed, from
+    its sheet. The API closes arrival chances left open by earlier builds (`RepairNicknames`).
   - **Shop**: the Rappel costs 2000, the Lien d’amitié (`bond`, 350) gives +3 affinity without reaching
     the whim. Shiny odds are 1/1000. A game of another queue never counts; the bridge sends the
     queue (`queueId`) so the live strip says so during the game.
@@ -194,7 +197,7 @@ public sign-up — authentication exists so a crew member can edit their own pro
     chime, asked for by the players: a champion joining the run (a kill drop, live or synced, or a
     hatched egg — toasts of kind `drop`) is not a toast but `NuzlolUnlock`, a queued popup with a
     short arpeggio synthesized by Web Audio (`useNuzlolVoice().chime`: nothing downloaded, no CSP
-    entry). No other bleep. The toggle ("Son activé / coupé") mutes both and is remembered in
+    entry), under half a second. No voice on a drop, and no other bleep. The toggle ("Son activé / coupé") mutes both and is remembered in
     `localStorage` (`jd-nuzlol-voice`).
   - **API texts are rendered through `nuzlolPlainText`.** Riot's data carries client markup in a few
     item names (Gangplank's upgrades: `<rarityLegendary>…<br>…`). The API now strips it from its

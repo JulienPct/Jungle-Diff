@@ -260,10 +260,10 @@ const rename = () => {
         </p>
 
         <section v-if="editable" class="flex flex-wrap items-end gap-2 border-t border-line pt-4">
-          <!-- As in Pokémon: a nickname is given on arrival (until its first game) or on evolving, never after. -->
-          <template v-if="c.renameOpen">
+          <!-- As in Pokémon: a nickname is given on arrival (in its reveal or popup) or on evolving; the sheet only offers the latter. -->
+          <template v-if="c.renameOpen && c.preEvolution">
             <label class="flex min-w-[200px] flex-1 flex-col gap-1">
-              <span class="text-[12.5px] font-semibold text-ink">Surnom · à son arrivée ou à son évolution seulement</span>
+              <span class="text-[12.5px] font-semibold text-ink">Nouveau surnom · une seule fois, à son évolution</span>
               <input v-model="nickname" maxlength="24" class="h-9 rounded-2 border border-line-strong bg-surface px-3 text-[14px] text-ink outline-none focus-visible:border-canopy" @keydown.enter.prevent="rename">
             </label>
             <UiButton size="sm" :disabled="busy || nickname.trim() === c.nickname" @click="rename">Donner ce surnom</UiButton>

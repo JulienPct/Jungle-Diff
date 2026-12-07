@@ -199,7 +199,7 @@ useSeoMeta({
 <template>
   <div class="flex flex-col">
     <NuzlolToasts />
-    <NuzlolUnlock />
+    <NuzlolUnlock :run="dto?.run ?? null" :editable="!!dto?.canEdit" @name="(uid, nickname) => act('rename', { uid, nickname })" />
 
     <div v-if="loading" class="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-4 py-8 md:px-6" aria-busy="true">
       <UiSkeleton class="h-56 w-full rounded-5" />

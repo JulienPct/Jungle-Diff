@@ -85,7 +85,10 @@ export interface LoLNuzlolChampion {
   perksUsed: LoLNuzlolPerksUsed
   pendingRecord: string | null
   nickname: string
-  /** A nickname may still be given: on arrival (until its first game) or on evolving. */
+  /**
+   * A nickname may still be given. A starter and a wheel capture are named when chosen; a drop or an
+   * egg in its arrival popup (closing it without a name ends the chance); then only on evolving.
+   */
   renameOpen: boolean
   level: number
   status: LoLNuzlolChampionStatus
@@ -442,6 +445,8 @@ export interface LoLNuzlolToast {
   title: string
   text: string
   icon: string | null
+  /** The champion who just joined the run (drop, egg), so its arrival popup can name it. */
+  uid?: string | null
 }
 
 export interface LoLNuzlolLeaveRisk {
@@ -670,7 +675,8 @@ export interface LoLNuzlolActionRequest {
   uid?: string
   wheelId?: string
   index?: number
-  nickname?: string
+  /** `null` on `rename`: the arrival popup was closed without a name, which ends the chance. */
+  nickname?: string | null
   reroll?: boolean
   to?: 'team' | 'pc'
   slot?: number

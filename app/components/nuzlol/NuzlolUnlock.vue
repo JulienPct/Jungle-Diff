@@ -1,13 +1,25 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useNuzlolVoice } from '~/composables/useNuzlolVoice'
 import { useNuzlolStore } from '~/stores/nuzlol'
+import type { LoLNuzlolRunState } from '~/lib/types'
 import NuzlolPortrait from './NuzlolPortrait.vue'
 
 /**
  * The unlock popup: a champion who just joined the run (a kill drop, live or applied by a sync, or a
- * hatched egg) gets its own card with a short chime, one at a time, instead of a plain toast.
+ * hatched egg) gets its own card with a short chime, one at a time, instead of a plain toast. As in
+ * Pokémon, this is where a drop or an egg is named: the owner gets a field, and closing the card
+ * without a name ends the chance (`name` with `null`). A card with a field waits for the player.
  */
+const props = defineProps<{
+  run: LoLNuzlolRunState | null
+  editable: boolean
+}>()
+
+const emit = defineEmits<{
+  name: [uid: string, nickname: string | null]
+}>()
+
 const store = useNuzlolStore()
 const voice = useNuzlolVoice()
 
@@ -23,17 +35,35 @@ const championName = computed(() => {
 })
 const waiting = computed(() => Math.max(0, store.unlocks.length - 1))
 
+const nickname = ref('')
+const naming = computed(() => {
+  const uid = current.value?.uid
+  return !!uid && props.editable && !!props.run?.champions.some(c => c.uid === uid && c.renameOpen)
+})
+
 const close = () => {
-  if (current.value) store.dismissUnlock(current.value.id)
+  const entry = current.value
+  if (!entry) return
+  if (naming.value && entry.uid) emit('name', entry.uid, nickname.value.trim() || null)
+  store.dismissUnlock(entry.id)
 }
 
 watch(() => current.value?.id, (id) => {
   if (timer) clearTimeout(timer)
   timer = null
+  nickname.value = ''
   if (id == null) return
   voice.chime()
-  timer = setTimeout(close, SHOWN_MS)
+  if (!naming.value) timer = setTimeout(close, SHOWN_MS)
 }, { immediate: true })
+
+// The run prop may update after the queue does: a card that turns out to be nameable stops its timer.
+watch(naming, (value) => {
+  if (value && timer) {
+    clearTimeout(timer)
+    timer = null
+  }
+})
 
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer)
@@ -62,6 +92,18 @@ onBeforeUnmount(() => {
           </span>
           <p class="m-0 text-[16px] leading-tight font-[700] text-ink">{{ title }}</p>
           <p v-if="current.text" class="m-0 text-[13px] text-ink-2">{{ current.text }}</p>
+          <form v-if="naming" class="mt-1 flex gap-2" @submit.prevent="close">
+            <label class="sr-only" :for="`nz-unlock-name-${current.id}`">Surnom</label>
+            <input
+              :id="`nz-unlock-name-${current.id}`"
+              v-model="nickname"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="Petit nom… maintenant ou jamais"
+              class="h-8 min-w-0 flex-1 rounded-2 border border-line-strong bg-surface px-2.5 text-[13.5px] text-ink outline-none focus-visible:border-canopy"
+            >
+            <UiButton size="sm" type="submit">{{ nickname.trim() ? 'Nommer' : 'Sans surnom' }}</UiButton>
+          </form>
           <p v-if="waiting" class="type-small m-0 text-ink-3">+{{ waiting }} à suivre</p>
         </div>
         <button

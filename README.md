@@ -203,8 +203,11 @@ leaderboard ranks each player's best run by games survived, then average elo.
 - **Playing together**: a game also played by another crew member's run carries an "À N nuzlockers"
   chip in the Journal, with a preview of each run (champion, result, rank, team) and a link to it.
 - **Rules are for admins**: only `gameon_admin` holders change a run's rules; the API enforces it.
-- **Sound**: champion pick lines from CommunityDragon, in French first, and one short synthesized
-  chime with the "Débloqué" popup when a champion joins the run (kill drop or egg).
+- **Sound**: champion pick lines from CommunityDragon, in French first, and one synthesized chime of
+  under half a second with the "Débloqué" popup when a champion joins the run (kill drop or egg) —
+  no voice on a drop.
+- **Nicknames**: given when the champion arrives — in the starter or wheel reveal, or in the
+  "Débloqué" popup of a drop or an egg (now or never) — and again only when it evolves.
 - **Local bridge** (`tools/nuzlol-bridge/`, see its README): a zero-dependency Node script a player
   starts on their PC so the page can read the League client — a game that ends is synced at once,
   owned skins are used for captures, kills in progress are announced as drops. It only reads, listens
